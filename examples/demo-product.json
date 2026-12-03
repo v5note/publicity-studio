@@ -1,0 +1,82 @@
+{
+  "slug": "pulse-board",
+  "brand": {
+    "name": "PulseBoard",
+    "cnName": "脉搏看板",
+    "version": "v2.0.0",
+    "tagline": "研发指标与发布流水线的一站式实时驾驶舱",
+    "badge": "免费开源 · MIT",
+    "url": "github.com/example/pulse-board",
+    "platforms": "macOS · Windows · Linux · Web",
+    "logo": ""
+  },
+  "cover": {
+    "titleLandscape": "研发交付 <span class=\"hl\">全景洞察</span> 一屏掌控",
+    "titlePortrait": "研发交付<br /><span class=\"hl\">全景洞察</span> 一屏掌控",
+    "subtitle": "CI/CD 耗时 · 故障 MTTR · 团队吞吐量实时联动",
+    "tags": [
+      { "text": "零侵入接入", "color": "#10b981" },
+      { "text": "秒级告警", "color": "#3b82f6" },
+      { "text": "开源自托管", "color": "#f59e0b" }
+    ],
+    "chipHtml": "✦ <k>实时拓扑</k> · 毫秒级刷新",
+    "mainShot": "",
+    "subShot": ""
+  },
+  "video": {
+    "style": "dark-cinema",
+    "duration": 24,
+    "bgm": "synthwave",
+    "hook": {
+      "kicker": "THE PROBLEM",
+      "title": "CI 构建、告警与工单<br><span style=\"color:#f87171\">散落在 6 个系统？</span>",
+      "title2": "现在开始<br><span style=\"color:#52e0a1\">一个驾驶舱全部对齐</span>",
+      "titleEditorial": "告别信息孤岛<br><span style=\"background:#111;color:#f5f1e8;padding:0 22px 6px;border-radius:12px\">交付全景一屏看清</span>",
+      "caption": "构建失败、告警刷屏、排期不透明？",
+      "items": [
+        { "label": "GitHub Actions", "tag": "分散" },
+        { "label": "Sentry Alerts", "tag": "刷屏" },
+        { "label": "Jira Sprints", "tag": "滞后" },
+        { "label": "Datadog APM", "tag": "割裂" }
+      ]
+    },
+    "slides": [
+      {
+        "type": "terminal",
+        "termTitle": "pulse-board — setup",
+        "eyebrow": "ZERO-FRICTION SETUP",
+        "bigNum": "01",
+        "title": "一条命令<br>30 秒完成接入",
+        "sub": "自动发现 Git 仓库、流水线与监控数据源。",
+        "caption": "一条命令 · <k>30 秒自动接入</k>",
+        "color": "cobalt",
+        "lines": [
+          "<span class=\"g\">$</span> npx pulse-board init",
+          "  <span class=\"m\">Detected 14 repos · GitHub Actions · Sentry</span>",
+          "<span class=\"g\">$</span> pulse-board up --port 3000",
+          "  <span class=\"y\">✓</span> Dashboard ready at http://localhost:3000"
+        ]
+      },
+      {
+        "type": "terminal",
+        "termTitle": "pulse-board — report",
+        "eyebrow": "WEEKLY DIGEST",
+        "bigNum": "02",
+        "title": "交付瓶颈<br>自动定位到 PR",
+        "sub": "量化部署频率、变更前置时间与恢复耗时。",
+        "caption": "DORA 指标 · <k>自动定位瓶颈</k>",
+        "color": "emerald",
+        "lines": [
+          "<span class=\"g\">$</span> pulse-board dora --last 7d",
+          "  <span class=\"c\">Deploy Freq</span>   4.2 / day   <span class=\"y\">+28%</span>",
+          "  <span class=\"c\">Lead Time</span>     38 min      <span class=\"y\">-41%</span>",
+          "  <span class=\"c\">MTTR</span>          11 min      <span class=\"y\">Elite</span>"
+        ]
+      }
+    ],
+    "finale": {
+      "statement": "一个驾驶舱<br><span style=\"color:#52e0a1\">看清每次发布的脉搏</span>",
+      "flashWords": ["接入", "聚合", "洞察", "加速交付"]
+    }
+  }
+}

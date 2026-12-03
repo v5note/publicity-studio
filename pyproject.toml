@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "publicity-studio"
+version = "0.1.0"
+description = "Config-driven product publicity video (3 styles × 16:9/9:16 + royalty-free 105-BPM BGM) and Douyin-standard cover generator, packaged as both a standalone CLI and an Agent Skill."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+keywords = ["publicity", "promo", "video", "cover", "douyin", "playwright", "ffmpeg", "agent-skill"]
+dependencies = [
+    "playwright>=1.40.0",
+    "numpy>=1.24.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/zyw/publicity-studio"
+Repository = "https://github.com/zyw/publicity-studio.git"
+Issues = "https://github.com/zyw/publicity-studio/issues"
+
+[project.scripts]
+publicity-studio = "publicity_studio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["publicity_studio*"]
+
+[tool.setuptools.package-data]
+publicity_studio = ["templates/*.html"]

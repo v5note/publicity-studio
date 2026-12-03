@@ -1,0 +1,267 @@
+<div align="center">
+
+# Publicity Studio
+
+**零剪辑、配置驱动的产品宣传片与抖音标准封面图生成工坊——既是独立 CLI 工具，也是即装即用的 AI Agent Skill。**
+
+[English](./README.md) · [简体中文](./README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Ready-8b5cf6.svg)](./SKILL.md)
+
+</div>
+
+---
+
+**Publicity Studio**（`publicity-studio`）将任意软件、App、SaaS、CLI 或开源项目的文档、代码与界面截图，全自动渲染为**可直接发布的产品宣传视频**（1080p 30fps MP4）与**抖音/B站/小红书/YouTube 标准封面图**（4:3 横图 + 3:4 竖图）。
+
+内置 **3 套截然不同的视觉风格** × **横竖双画幅（16:9 / 9:16）** × **2 首无版权原创 105-BPM 卡点配乐**，基于无头 Chrome + `ffmpeg` 渲染，兼容 **Antigravity、Claude Code、Cursor、Codex** 等主流 AI Agent。
+
+---
+
+## 目录
+
+- [1. 环境要求](#1-环境要求)
+- [2. 安装方式](#2-安装方式)
+  - [方式一：`npx` 一键安装 Skill（推荐）](#方式一npx-一键安装-skill推荐)
+  - [方式二：AI Agent 提示词一句话安装](#方式二ai-agent-提示词一句话安装)
+  - [方式三：手动安装 / 独立 Python CLI 安装](#方式三手动安装--独立-python-cli-安装)
+- [3. 安装完成后如何调用](#3-安装完成后如何调用)
+  - [A. 斜杠命令 / 显式指名调用](#a-斜杠命令--显式指名调用)
+  - [B. 自然语言提示词自动触发（直接复制可用）](#b-自然语言提示词自动触发直接复制可用)
+  - [C. 独立 CLI 命令行调用](#c-独立-cli-命令行调用)
+- [4. 需要提供给 Skill 什么素材](#4-需要提供给-skill-什么素材)
+- [5. 会产出什么样的视频与封面](#5-会产出什么样的视频与封面)
+  - [3 套视觉风格对比](#3-套视觉风格对比)
+  - [105-BPM 卡点分镜时间轴](#105-bpm-卡点分镜时间轴)
+  - [成品规格与产出文件示例](#成品规格与产出文件示例)
+- [6. 目录结构与配置规范](#6-目录结构与配置规范)
+
+---
+
+## 1. 环境要求
+
+| 依赖项 | 说明 | 安装示例（macOS） |
+|---|---|---|
+| Python | 3.8 及以上 | 系统自带或 `brew install python` |
+| `ffmpeg` & `ffprobe` | 负责视频编码、音画混流与响度母带处理 | `brew install ffmpeg` |
+| 浏览器 | Google Chrome（或 Playwright 内置 Chromium） | 已安装 Chrome 或 `playwright install chromium` |
+| Python 依赖 | `playwright`、`numpy` | `pip install playwright numpy` |
+
+安装完成后可随时一键自检环境：
+
+```bash
+publicity-studio check
+# 未执行 pip install 时也可直接运行内置脚本：
+./scripts/publicity-studio.sh check
+```
+
+---
+
+## 2. 安装方式
+
+### 方式一：`npx` 一键安装 Skill（推荐）
+
+使用标准 Skills CLI（`skills.sh`），一条命令即可把 `publicity-studio` 安装到你的 AI Agent 中：
+
+```bash
+# 安装到当前项目
+npx skills add zyw/publicity-studio
+
+# 或全局安装（所有项目可用）
+npx skills add zyw/publicity-studio -g
+```
+
+> 若已下载到本地，也可直接传入本地路径：`npx skills add /path/to/publicity-studio`。
+
+随后确认本地 Python 依赖与 `ffmpeg` 已就绪：
+
+```bash
+pip install playwright numpy
+brew install ffmpeg   # macOS（Linux 使用 apt install ffmpeg）
+```
+
+---
+
+### 方式二：AI Agent 提示词一句话安装
+
+直接把下面这段提示词复制发给 **Antigravity / Claude Code / Cursor / Codex**，让 Agent 全自动完成克隆、依赖安装、全局 Skill 挂载与环境验收：
+
+```text
+请帮我安装 publicity-studio 这个 Agent Skill（仓库地址：https://github.com/zyw/publicity-studio）：
+1. 克隆到本地 ~/tools/publicity-studio（或用 npx skills add zyw/publicity-studio -g 安装）。
+2. 将它软链接到我的全局 Skills 目录（例如 ~/.gemini/config/skills/publicity-studio）。
+3. 检查并安装 Python 依赖（playwright、numpy）与 ffmpeg，然后运行 scripts/publicity-studio.sh check 确认 ready 为 true。
+```
+
+---
+
+### 方式三：手动安装 / 独立 Python CLI 安装
+
+如果你想在终端直接运行 `publicity-studio` 命令，或手动挂载给 Antigravity：
+
+```bash
+git clone https://github.com/zyw/publicity-studio.git
+cd publicity-studio
+
+# 1. 安装 Python 包并注册 publicity-studio 命令
+pip install -e .
+
+# 2. （可选）挂载为 Antigravity 全局 Skill
+ln -sfn "$(pwd)" ~/.gemini/config/skills/publicity-studio
+
+# 3. 环境自检
+publicity-studio check
+```
+
+---
+
+## 3. 安装完成后如何调用
+
+装好 Skill 之后，**你不需要自己手写 JSON，也不需要打开剪映/PR**，直接在你的任意项目目录里向 AI Agent 提需求即可。
+
+### A. 斜杠命令 / 显式指名调用
+
+- **斜杠命令触发**（支持 Skill `/` 命令的 Agent 客户端）：
+  ```text
+  /publicity-studio 读取当前项目的文档和 images/ 截图，生成 24 秒深色电影风宣传片和横竖屏抖音封面，放到 promo/ 目录
+  ```
+- **显式点名调用**（所有 Agent 通用）：
+  ```text
+  请使用 publicity-studio skill，为当前项目生成一套产品宣传视频和封面图。
+  ```
+
+### B. 自然语言提示词自动触发（直接复制可用）
+
+`SKILL.md` 已注册完整的中英文触发词（如「做个宣传片」「生成产品宣传视频」「出横屏/竖屏视频」「做一张抖音封面」「promo video」「product launch video」等），直接用自然语言提问即可自动触发：
+
+1. **一键全套出片（最常用）**
+   > 「参考当前项目的 README、代码和 `images/` 里的截图，帮我做一套 24 秒产品宣传片（横屏 + 竖屏）以及抖音 4:3 和 3:4 封面图，输出到 `promo/` 目录。」
+2. **一次出 3 套不同风格做对比**
+   > 「用 3 种不同视觉风格（柔和灵动岛、深色科技电影、瑞士撞色杂志风）各出一版 24 秒横屏宣传片，让我挑最合适的一版。」
+3. **同时出 24 秒紧凑版 + 48 秒舒缓版**
+   > 「给这个产品出两款宣传视频：一个 24 秒快节奏紧凑版，一个 48 秒舒缓演示版，横竖屏都要。」
+4. **指定自己的背景音乐**
+   > 「用深色科技电影风给项目做个 24 秒宣传片，背景音乐用 `./assets/bgm.mp3`。」
+5. **纯 CLI / SDK 项目（没有界面截图也能做）**
+   > 「这是一个纯命令行工具，没有 UI 截图。请用终端命令动画卡片，帮我做一版 24 秒瑞士撞色杂志风的宣传片。」
+6. **只做封面图**
+   > 「根据 `README.md` 和 `images/` 主界面截图，帮我做一张 1200×900 横屏封面和一张 900×1200 竖屏封面。」
+
+> **内置视觉质检闭环**：通过 Agent 调用时，Skill 会先渲染**封面图 + 5 张视频关键帧静帧**并自动读图检查（确认无裂图、无文字溢出、无遮挡），确认版式完美后才启动 30fps 完整视频渲染。
+
+### C. 独立 CLI 命令行调用
+
+```bash
+# 1. 环境自检
+publicity-studio check
+
+# 2. 生成一份空白产品配置模板
+publicity-studio init my-product.json
+
+# 3. 仅渲染 4:3 横屏 + 3:4 竖屏封面图
+publicity-studio cover --config my-product.json --out ./dist --mode both
+
+# 4. 抽取 5 张关键帧快速检查构图与文案
+publicity-studio video --config my-product.json --style dark-cinema \
+  --stills 1.5,5.0,10.0,18.8,22.0 --out ./dist/preview
+
+# 5. 渲染 24 秒 1080p 深色科技风横屏宣传片（配内置 synthwave 电子乐）
+publicity-studio video --config my-product.json --style dark-cinema \
+  --aspect landscape --duration 24 --bgm synthwave --out ./dist
+
+# 6. 一次性输出全部 3 套视觉风格
+publicity-studio video --config my-product.json --style all --aspect landscape --out ./dist
+
+# 7. 一键产出封面 + 横竖屏双版视频
+publicity-studio all --config my-product.json --style kinetic-editorial --aspect both --out ./dist
+
+# 8. 单独导出无版权 105-BPM 配乐（WAV）
+publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
+```
+
+---
+
+## 4. 需要提供给 Skill 什么素材
+
+你只需要在项目工作区里唤起 Skill，Agent 会自动扫描文档和代码；如果能补充高质量截图，成品会更具发布会质感：
+
+| 素材类型 | 是否必需 | 建议提供的内容 | 说明 |
+|---|---|---|---|
+| **项目文档 / 代码** | 必需（或在对话中口述卖点） | `README.md`、Release Notes、官网或几句话介绍 | Agent 自动提炼产品名、版本号、用户痛点、核心卖点、支持平台与仓库链接。 |
+| **产品界面截图** | 推荐（CLI 项目可省略） | 1 张浅色/主界面图 + 1 张深色/辅视图 + 2–6 张核心功能截图（PNG/JPG/WebP） | 建议 1080p 或 Retina 高清图。**没有 UI 截图？** 纯 CLI/SDK 项目会自动使用带语法高亮的 `terminal` 终端打字动画卡片出片。 |
+| **品牌 Logo** | 可选 | 透明底 PNG 或 SVG | 不提供时模板会自动优雅隐藏 Logo 位，不会出现裂图。 |
+| **自定义背景音乐** | 可选 | 本地 `.mp3`、`.wav` 或 `.mp4`（自动提取音轨） | 自动循环或裁剪到目标时长，并在结尾做平滑淡出；不提供时自动使用内置无版权 105-BPM 原创曲（`synthwave` / `upbeat`）。 |
+| **风格与规格偏好** | 可选 | 风格（3 选 1 或 `all`）、画幅（横/竖/双版）、时长（24s/48s）、输出目录 | 不指定时默认生成 `dark-cinema` 24 秒版 + 4:3/3:4 封面图。 |
+
+---
+
+## 5. 会产出什么样的视频与封面
+
+### 3 套视觉风格对比
+
+| 风格 (`--style`) | 画面风格与动效语言 | 默认配乐 | 适用产品 |
+|---|---|---|---|
+| **`pastel-island`** | 柔和渐变底色 + 顶部灵动岛动态胶囊字幕 + 大圆角玻璃质感截屏卡片 | `upbeat` | 效率工具、桌面应用、独立开发产品、轻量软件 |
+| **`dark-cinema`** | 深色科技光晕 + 3D 透视景深舞台 + 苹果发布会级暗调质感 | `synthwave` | AI 产品、开发者工具、云原生/安全、硬核开源项目 |
+| **`kinetic-editorial`** | 暖米白纸感网格 + 瑞士撞色 Bento 信息卡片 + 杂志级大字排版 | `upbeat` | 设计工具、SaaS、内容创作产品、年轻化品牌 |
+
+### 105-BPM 卡点分镜时间轴
+
+三套风格全部严格对齐 **105-BPM 音乐节拍**（当设为 `48s` 等其他时长时自动等比拉伸）：
+
+1. **`0.00s – 3.43s` · Hook 痛点开场**：3–6 张痛点卡片依次入场，在首个重拍处瞬间收拢抛出你的产品方案。
+2. **`3.43s – 18.60s` · 核心功能轮播**：界面截图与终端卡片按乐句小节精准切换，配合丝滑缓动缩放与透视运镜。
+3. **`18.60s – 21.30s` · 节奏闪切爆发**：4 个高记忆点短词精准踩在鼓点上高速快切，拉满情绪张力。
+4. **`21.30s – 24.00s` · 品牌落版收尾**：展示 Logo、产品名、一句话定位、项目地址与支持平台，配乐柔和淡出。
+
+### 成品规格与产出文件示例
+
+- **视频规格**：MP4（H.264 `libx264` CRF 16、`yuv420p`、BT.709 色彩空间、`+faststart` 网络秒播），**30 fps**，`1920×1080`（16:9 横屏）或 `1080×1920`（9:16 竖屏）
+- **音频规格**：AAC **48 kHz 立体声** 192 kbps，`-14 LUFS` 商业平台响度标准（内置无版权原创 `synthwave` 暗黑合成波电子 / `upbeat` 轻快电钢律动，或自定义音轨）
+- **封面规格**：符合抖音 / B站 / 小红书 / YouTube 优质封面要求的高清 PNG：
+  - 横版 4:3：`1200×900`
+  - 竖版 3:4：`900×1200`
+
+执行 `all` 后的典型输出目录：
+
+```text
+dist/
+├── my-app-cover-landscape.png                       # 1200×900 抖音标准横封 (4:3)
+├── my-app-cover-portrait.png                        # 900×1200 抖音标准竖封 (3:4)
+├── my-app-24s-dark-cinema-landscape-synthwave.mp4   # 1920×1080 24秒 30fps 横屏成片
+└── my-app-24s-dark-cinema-portrait-synthwave.mp4    # 1080×1920 24秒 30fps 竖屏成片
+```
+
+---
+
+## 6. 目录结构与配置规范
+
+```text
+publicity-studio/
+├── SKILL.md                    # Agent Skill 主指令与标准工作流
+├── README.md                   # 英文使用说明
+├── README.zh-CN.md             # 简体中文使用说明
+├── pyproject.toml              # Python 包与 CLI 入口定义
+├── LICENSE                     # MIT 开源协议
+├── publicity_studio/           # 核心 Python 包
+│   ├── cli.py                  # CLI 命令（check / init / cover / video / bgm / all）
+│   ├── bgm.py                  # 纯 NumPy 105-BPM 无版权原创 BGM 合成引擎
+│   └── templates/
+│       ├── cover.html          # 4:3 & 3:4 封面渲染模板
+│       └── video.html          # 3 风格 × 横竖屏通用视频渲染引擎
+├── scripts/
+│   └── publicity-studio.sh     # 免安装启动脚本（兼容软链接调用）
+├── references/
+│   └── config-schema.md        # 完整 JSON 配置字段、颜色令牌与时间轴规范
+└── examples/
+    └── demo-product.json       # 可直接运行的通用示例配置
+```
+
+- 完整 JSON 配置字段说明：[references/config-schema.md](./references/config-schema.md)
+- 通用示例配置：[examples/demo-product.json](./examples/demo-product.json)
+
+## License
+
+MIT
