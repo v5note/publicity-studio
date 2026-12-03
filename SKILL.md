@@ -4,8 +4,8 @@ description: >-
   通用产品宣传片与抖音标准封面图生成工坊（Publicity Studio）。当用户要为任意软件、App、SaaS、CLI 或开源项目制作产品宣传视频、发布演示片、抖音/B站/小红书/YouTube 封面图，或说「做个宣传片」「生成产品宣传视频」「出横屏/竖屏视频」「做一张抖音封面」「给项目配个宣传片/BGM」「publicity video」「promo video」「product launch video」「generate cover」时使用。基于一份 JSON 配置文件 + 产品截图，通过无头 Chrome + ffmpeg 渲染 1080p 30fps 视频与 4:3/3:4 封面图，内置 3 套视觉风格（pastel-island 柔和灵动岛 / dark-cinema 深色科技电影 / kinetic-editorial 瑞士撞色杂志风）× 横竖屏（16:9 / 9:16）× 2 首 105-BPM 无版权原创电子/律动配乐（synthwave / upbeat，亦支持自定义音频）。
 metadata:
   version: "0.1.0"
-  homepage: "https://github.com/zyw/publicity-studio"
-  repository: "https://github.com/zyw/publicity-studio"
+  homepage: "https://github.com/v5note/publicity-studio"
+  repository: "https://github.com/v5note/publicity-studio"
   license: "MIT"
 ---
 

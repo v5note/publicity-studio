@@ -67,10 +67,10 @@ If you use the standard Skills CLI (`skills.sh`), install `publicity-studio` int
 
 ```bash
 # Install into the current project
-npx skills add zyw/publicity-studio
+npx skills add v5note/publicity-studio
 
 # Or install globally for all projects
-npx skills add zyw/publicity-studio -g
+npx skills add v5note/publicity-studio -g
 ```
 
 > You can also install from a local clone: `npx skills add /path/to/publicity-studio`.
@@ -89,8 +89,8 @@ brew install ffmpeg   # macOS (or apt install ffmpeg on Linux)
 Copy and paste the following prompt directly into **Antigravity**, **Claude Code**, **Cursor**, or **Codex**:
 
 ```text
-Please install the `publicity-studio` Agent Skill from https://github.com/zyw/publicity-studio:
-1. Clone it to ~/tools/publicity-studio (or install via `npx skills add zyw/publicity-studio -g`).
+Please install the `publicity-studio` Agent Skill from https://github.com/v5note/publicity-studio:
+1. Clone it to ~/tools/publicity-studio (or install via `npx skills add v5note/publicity-studio -g`).
 2. Symlink it into my agent's global skills directory (e.g. ~/.gemini/config/skills/publicity-studio).
 3. Install Python dependencies (`playwright`, `numpy`) and verify `ffmpeg` / Chrome by running `scripts/publicity-studio.sh check`.
 4. Confirm when `ready: true`.
@@ -101,7 +101,7 @@ Please install the `publicity-studio` Agent Skill from https://github.com/zyw/pu
 ### Option C: Manual / Standalone Python CLI Installation
 
 ```bash
-git clone https://github.com/zyw/publicity-studio.git
+git clone https://github.com/v5note/publicity-studio.git
 cd publicity-studio
 
 # 1. Install the Python package & `publicity-studio` CLI

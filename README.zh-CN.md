@@ -67,10 +67,10 @@ publicity-studio check
 
 ```bash
 # 安装到当前项目
-npx skills add zyw/publicity-studio
+npx skills add v5note/publicity-studio
 
 # 或全局安装（所有项目可用）
-npx skills add zyw/publicity-studio -g
+npx skills add v5note/publicity-studio -g
 ```
 
 > 若已下载到本地，也可直接传入本地路径：`npx skills add /path/to/publicity-studio`。
@@ -89,8 +89,8 @@ brew install ffmpeg   # macOS（Linux 使用 apt install ffmpeg）
 直接把下面这段提示词复制发给 **Antigravity / Claude Code / Cursor / Codex**，让 Agent 全自动完成克隆、依赖安装、全局 Skill 挂载与环境验收：
 
 ```text
-请帮我安装 publicity-studio 这个 Agent Skill（仓库地址：https://github.com/zyw/publicity-studio）：
-1. 克隆到本地 ~/tools/publicity-studio（或用 npx skills add zyw/publicity-studio -g 安装）。
+请帮我安装 publicity-studio 这个 Agent Skill（仓库地址：https://github.com/v5note/publicity-studio）：
+1. 克隆到本地 ~/tools/publicity-studio（或用 npx skills add v5note/publicity-studio -g 安装）。
 2. 将它软链接到我的全局 Skills 目录（例如 ~/.gemini/config/skills/publicity-studio）。
 3. 检查并安装 Python 依赖（playwright、numpy）与 ffmpeg，然后运行 scripts/publicity-studio.sh check 确认 ready 为 true。
 ```
@@ -102,7 +102,7 @@ brew install ffmpeg   # macOS（Linux 使用 apt install ffmpeg）
 如果你想在终端直接运行 `publicity-studio` 命令，或手动挂载给 Antigravity：
 
 ```bash
-git clone https://github.com/zyw/publicity-studio.git
+git clone https://github.com/v5note/publicity-studio.git
 cd publicity-studio
 
 # 1. 安装 Python 包并注册 publicity-studio 命令

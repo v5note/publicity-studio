@@ -16,9 +16,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/zyw/publicity-studio"
-Repository = "https://github.com/zyw/publicity-studio.git"
-Issues = "https://github.com/zyw/publicity-studio/issues"
+Homepage = "https://github.com/v5note/publicity-studio"
+Repository = "https://github.com/v5note/publicity-studio.git"
+Issues = "https://github.com/v5note/publicity-studio/issues"
 
 [project.scripts]
 publicity-studio = "publicity_studio.cli:main"
