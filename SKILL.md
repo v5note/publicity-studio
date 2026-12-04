@@ -11,7 +11,7 @@ metadata:
 
 # Publicity Studio — 产品宣传片与封面图生成工坊
 
-将任意项目的文档、代码与界面截图，转化为**可直接发布**的产品宣传片（1080p 30fps MP4）与抖音规范封面图（4:3 横图 + 3:4 竖图）。
+将任意项目的文档、代码与界面截图，转化为**可直接发布**的产品宣传片（1080p 30fps MP4）与符合抖音/小红书优质封面规范的高清封面图（4:3 `1440×1080` + 3:4 `1080×1440` + 可选 1:1 `1080×1080`，内置 4 套爆款封面风格）。
 
 ## 工具入口
 
@@ -48,10 +48,12 @@ metadata:
 | `pastel-island` | 柔和渐变底 + 顶部灵动岛字幕 + 大圆角截屏 | `upbeat` | 效率工具、桌面应用、独立开发产品 |
 | `dark-cinema` | 深色科技光晕 + 3D 透视景深 + 发布会质感 | `synthwave` | AI 工具、开发者平台、云/安全/硬核开源项目 |
 | `kinetic-editorial` | 暖米白纸感 + 瑞士撞色 Bento 网格 + 杂志排版 | `upbeat` | 设计工具、内容产品、SaaS、年轻化品牌 |
+| `clean-workflow` | 极简白科技画布 + 打字机开场 + 总览卡片钻取转场 + 顶部 Stepper + 自动隐退解说卡 | `groove` | AI Agent、B 端 SaaS、工作流/研发平台端到端演示 |
 
-- 想要多风格对照时，可传 `--style all` 一次性输出三套风格。
+- 想要多风格对照时，可传 `--style all` 一次性输出四套风格。
+- 支持 4 种幻灯片类型：`screenshot`（支持 `focus` 局部推镜与 `cursor` 模拟光标点击）、`scroll`（长图平滑滚动）、`terminal`（命令行打字动画）与 `clip`（真实录屏 MP4/WebM/GIF 嵌入）。
 - 时长常用 `24` 秒（紧凑卡点，默认）或 `48` 秒（舒缓展示）。
-- 配乐可用内置无版权 105-BPM 原创曲（`synthwave` / `upbeat`），或直接传入本地 `.mp3`/`.wav`/`.mp4` 路径（自动循环/裁剪并做结尾淡出）。
+- 配乐可用内置无版权 105-BPM 原创曲（`synthwave` / `upbeat` / `groove`），或直接传入本地 `.mp3`/`.wav`/`.mp4` 路径；`clean-workflow` 默认自动混入打字机/点击/转场微音效（可用 `--no-sfx` 关闭）。
 
 ### 第 4 步：编写产品 JSON 配置
 生成一份 `<slug>.json` 配置文件（可用 `init` 生成骨架，字段规范见 [references/config-schema.md](./references/config-schema.md)）：
@@ -60,8 +62,11 @@ metadata:
 <skill_dir>/scripts/publicity-studio.sh init ./promo/<slug>.json
 ```
 
-**文案撰写铁律**：
-- **封面标题**控制在 10–14 个汉字以内，用 `<span class="hl">关键词</span>` 高亮 1 个核心词；竖版标题用 `<br />` 主动断行。
+**文案与封面规范铁律（对齐抖音 + 小红书优质封面标准）**：
+- **封面比例与清晰度**：默认输出 4:3 横封（`1440×1080`）与 3:4 竖封（`1080×1440`），可选 1:1 方封（`1080×1080`），严格落在 3:4–4:3 优质区间内，确保关键信息不被裁切且无黑边。
+- **封面标题构图位置**（`--layout` 或 `cover.layout`，对齐抖音官方 3 种推荐版式）：`auto`（默认：3:4 竖版自动采用「顶部标题 `top`」，4:3 横版自动采用「左文右图 `left`」），也可显式指定 `top`、`left` 或 `bottom`（底部标题）；实拍照片/非软件图可配 `cover.frameless: true` 去除窗口顶栏。
+- **封面风格选择**（`--style` 或 `cover.style`）：`xhs-viral`（默认，小红书爆款大字报 + 亮黄贴纸高亮 + 干货勾选条）、`xhs-clean`（清新治愈低饱和渐变）、`dark-impact`（深色科技高反差）、`editorial-bold`（瑞士撞色报刊风），或 `all` 一次输出四套对比。
+- **封面文案尽量凝练**：主标题控制在 6–12 个汉字以内，颜色与背景强区分、不遮挡主体，用 `<span class="hl">关键词</span>` 高亮 1 个核心词；竖版及左栏标题用 `<br />` 主动断行；无需堆砌冗余文字，副标题/标签按需精简保留。
 - **开场痛点（Hook）**3–6 个短卡片，每项 1 个短标签 + 1 个 2 字痛点词（如「耗时」「重复」「割裂」）。
 - **每张 Slide**标题不超过两行（每行 6–10 字），副标题一句话说明价值，避免堆砌长段落。
 - **片尾闪切词（flashWords）**恰好 4 个短动词/短语（如 `["接入", "聚合", "洞察", "加速交付"]`），卡点效果最佳。
@@ -70,17 +75,17 @@ metadata:
 **在渲染完整视频前，务必先出封面和关键帧静态图检查排版**，避免全量渲染后才发现文字溢出或图片路径错误：
 
 ```bash
-# 1. 生成抖音标准封面（1200×900 横屏 + 900×1200 竖屏）
-<skill_dir>/scripts/publicity-studio.sh cover --config ./promo/<slug>.json --out ./promo --mode both
+# 1. 生成抖音/小红书高清封面（1440×1080 横屏 4:3 + 1080×1440 竖屏 3:4）
+<skill_dir>/scripts/publicity-studio.sh cover --config ./promo/<slug>.json --out ./promo --mode both --style xhs-viral
 
 # 2. 快速抽取 5 个关键时刻静帧（Hook / Slide 1 / Slide 2 / Flash / Finale）
 <skill_dir>/scripts/publicity-studio.sh video --config ./promo/<slug>.json --style dark-cinema --aspect landscape --stills 1.5,5.0,10.0,18.8,22.0 --out ./promo/preview
 ```
 
 用 `read_file` 查看生成的封面和静帧图，确认：
-- 所有截图正常加载（无裂图、无空白占位）
-- 标题/标签/悬浮角标无互相遮挡或超出画布边界
-- 字体清晰、对比度足够
+- 画面高清无黑边，截图或终端预览卡片完整展示（无裂图、无切边残缺）
+- 主旨信息突出，标题/标签/角标与展示区严格分离、互不遮挡
+- 构图和谐、色彩舒适且对比度足够
 
 确认无误后删除临时预览目录，进入正式渲染。
 

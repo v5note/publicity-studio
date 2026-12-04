@@ -31,20 +31,30 @@ HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 FPS = 30
 
-STYLES = ("pastel-island", "dark-cinema", "kinetic-editorial")
+STYLES = ("pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow")
+COVER_STYLES = ("xhs-viral", "xhs-clean", "dark-impact", "editorial-bold")
+DEFAULT_COVER_FOR_VIDEO_STYLE = {
+    "pastel-island": "xhs-clean",
+    "dark-cinema": "dark-impact",
+    "kinetic-editorial": "editorial-bold",
+    "clean-workflow": "xhs-clean",
+}
 DEFAULT_BGM_FOR_STYLE = {
     "pastel-island": "upbeat",
     "dark-cinema": "synthwave",
     "kinetic-editorial": "upbeat",
+    "clean-workflow": "groove",
 }
 
 ASPECTS = {
     "landscape": (1920, 1080),
     "portrait": (1080, 1920),
 }
+# Douyin & Xiaohongshu HD cover sizes (strictly within 3:4 ~ 4:3, zero black bars)
 COVER_SIZES = {
-    "landscape": (1200, 900),
-    "portrait": (900, 1200),
+    "landscape": (1440, 1080),
+    "portrait": (1080, 1440),
+    "square": (1080, 1080),
 }
 
 STARTER_CONFIG = {
@@ -60,6 +70,8 @@ STARTER_CONFIG = {
         "logo": "./assets/logo.png",
     },
     "cover": {
+        "style": "xhs-viral",
+        "kicker": "实测推荐 · 效率神器",
         "titleLandscape": "核心卖点 <span class=\"hl\">关键词</span> 一眼看懂",
         "titlePortrait": "核心卖点<br /><span class=\"hl\">关键词</span> 一眼看懂",
         "subtitle": "副标题补充核心场景与受众价值",
@@ -152,7 +164,16 @@ def run_check() -> int:
         shutil.which("chromium"),
         shutil.which("chromium-browser"),
     ]
-    chrome_found = next((c for c in chrome_candidates if c and Path(c).exists()), None)
+    chrome_found = None
+    for c in chrome_candidates:
+        if not c:
+            continue
+        try:
+            if Path(c).exists():
+                chrome_found = c
+                break
+        except OSError:
+            continue
     checks["chrome"] = chrome_found or "fallback-to-playwright-chromium"
     checks["templates"] = "ok" if (TEMPLATES / "video.html").exists() and (TEMPLATES / "cover.html").exists() else "MISSING"
 
@@ -182,8 +203,14 @@ def load_config(cfg_path: Path) -> dict:
         if resolved.get("cover", {}).get(key):
             resolved["cover"][key] = resolve_uri(base, resolved["cover"][key])
     for sl in resolved.get("video", {}).get("slides", []):
-        if sl.get("image"):
-            sl["image"] = resolve_uri(base, sl["image"])
+        for media_key in ("image", "poster"):
+            if sl.get(media_key):
+                sl[media_key] = resolve_uri(base, sl[media_key])
+        if sl.get("video"):
+            vp = Path(sl["video"])
+            if not vp.is_absolute():
+                vp = (base / vp).resolve()
+            sl["video"] = str(vp)
     return resolved
 
 
@@ -201,15 +228,95 @@ async def _launch_browser(pw, extra_args: list[str] | None = None):
         return await pw.chromium.launch(headless=True, args=args)
 
 
-def prepare_bgm(bgm_spec: str, duration: float, base_dir: Path, tmp_dir: Path) -> Path:
-    """Return a stereo 48kHz WAV of exact `duration` seconds."""
+def _collect_sfx_events(cfg: dict, style: str, duration: float) -> list[dict]:
+    """Build UI micro-SFX timestamps aligned with video.html timeline."""
+    v = cfg.get("video", {})
+    sfx_opt = v.get("sfx")
+    if sfx_opt is False:
+        return []
+    if sfx_opt is None and style != "clean-workflow":
+        return []
+
+    events: list[dict] = []
+    sc = duration / 24.0
+    t_hook_end = 3.43 * sc
+    t_body_end = (20.60 if style == "clean-workflow" else 18.60) * sc
+    slides = v.get("slides", [])
+    slide_dur = (t_body_end - t_hook_end) / max(1, len(slides))
+
+    hk = v.get("hook", {})
+    if style == "clean-workflow" or hk.get("mode") == "typewriter":
+        tw_text = hk.get("typewriterText") or cfg.get("brand", {}).get("tagline") or "Built for modern workflows"
+        n_chars = min(len(tw_text), 26)
+        type_span = max(0.4, t_hook_end * 0.58)
+        for i in range(n_chars):
+            events.append({"kind": "key", "t": 0.30 + (i / max(1, n_chars)) * type_span, "gain": 0.20})
+
+    for idx, sl in enumerate(slides):
+        t0 = t_hook_end + idx * slide_dur
+        if style == "clean-workflow":
+            ov_dur = min(1.05, slide_dur * 0.24)
+            zoom_dur = min(0.45, slide_dur * 0.10)
+            dt_start = t0 + ov_dur
+            dt_dur = max(0.5, slide_dur - ov_dur - min(0.40, slide_dur * 0.09))
+            events.append({"kind": "whoosh", "t": max(0.0, dt_start - zoom_dur * 0.8), "dur": 0.28, "gain": 0.13})
+        else:
+            dt_start = t0
+            dt_dur = slide_dur
+        for pt in sl.get("cursor", []):
+            if pt.get("click"):
+                events.append({"kind": "click", "t": dt_start + float(pt.get("t", 0.5)) * dt_dur, "gain": 0.30})
+    return events
+
+
+def prepare_clip_frames(cfg: dict, tmp_dir: Path, duration: float, style: str) -> dict:
+    """Extract 30fps JPEG frames for any slide with type='clip' so Playwright renders deterministically."""
+    slides = cfg.get("video", {}).get("slides", [])
+    if not any(sl.get("type") == "clip" and sl.get("video") for sl in slides):
+        return cfg
+    updated = copy.deepcopy(cfg)
+    sc = duration / 24.0
+    t_hook_end = 3.43 * sc
+    t_body_end = (20.60 if style == "clean-workflow" else 18.60) * sc
+    slide_dur = (t_body_end - t_hook_end) / max(1, len(slides))
+    clips_root = tmp_dir / "clips"
+    clips_root.mkdir(parents=True, exist_ok=True)
+
+    for idx, sl in enumerate(updated.get("video", {}).get("slides", [])):
+        if sl.get("type") != "clip" or not sl.get("video"):
+            continue
+        src = Path(sl["video"])
+        if not src.exists():
+            raise FileNotFoundError(f"Slide clip video not found: {src}")
+        out_sub = clips_root / f"slide_{idx:02d}"
+        out_sub.mkdir(parents=True, exist_ok=True)
+        clip_start = float(sl.get("clipStart", 0.0))
+        clip_dur = float(sl.get("clipDuration", slide_dur + 0.5))
+        speed = float(sl.get("speed", 1.0))
+        vf = f"setpts=PTS/{speed:.4f},fps={FPS},scale='min(1600,iw)':-2"
+        cmd = ["ffmpeg", "-v", "error", "-y"]
+        if clip_start > 0:
+            cmd.extend(["-ss", f"{clip_start:.3f}"])
+        cmd.extend(["-i", str(src), "-t", f"{clip_dur * speed:.3f}", "-vf", vf, "-q:v", "3", str(out_sub / "f_%04d.jpg")])
+        subprocess.run(cmd, check=True)
+        frames = sorted(out_sub.glob("f_*.jpg"))
+        sl["_clipFrames"] = [p.as_uri() for p in frames]
+        sl["_clipFps"] = FPS
+        print(f"  [clip] slide {idx + 1}: extracted {len(frames)} frames from {src.name}", flush=True)
+    return updated
+
+
+def prepare_bgm(bgm_spec: str, duration: float, base_dir: Path, tmp_dir: Path, sfx_events: list[dict] | None = None) -> Path:
+    """Return a stereo 48kHz WAV of exact `duration` seconds, optionally mixed with UI micro-SFX."""
     out_wav = tmp_dir / "bgm.wav"
-    if bgm_spec in ("synthwave", "upbeat"):
+    if bgm_spec in ("synthwave", "upbeat", "groove"):
         from . import bgm as bgm_mod
 
         src_wav = tmp_dir / f"bgm_{bgm_spec}.wav"
         if bgm_spec == "synthwave":
             bgm_mod.build_synthwave(src_wav)
+        elif bgm_spec == "groove":
+            bgm_mod.build_groove(src_wav)
         else:
             bgm_mod.build_upbeat(src_wav)
     else:
@@ -230,28 +337,64 @@ def prepare_bgm(bgm_spec: str, duration: float, base_dir: Path, tmp_dir: Path) -
         ],
         check=True,
     )
+    if sfx_events:
+        from . import bgm as bgm_mod
+        mixed_wav = tmp_dir / "bgm_sfx.wav"
+        return bgm_mod.overlay_sfx(out_wav, mixed_wav, sfx_events, duration)
     return out_wav
 
 
-async def render_covers(cfg: dict, out_dir: Path, mode: str) -> list[Path]:
+def _resolve_cover_styles(cfg: dict, style_arg: str | None, video_style: str | None = None) -> list[str]:
+    if style_arg == "all":
+        return list(COVER_STYLES)
+    if style_arg in COVER_STYLES:
+        return [style_arg]
+    cfg_style = cfg.get("cover", {}).get("style")
+    if cfg_style == "all":
+        return list(COVER_STYLES)
+    if cfg_style in COVER_STYLES:
+        return [cfg_style]
+    if video_style in DEFAULT_COVER_FOR_VIDEO_STYLE:
+        return [DEFAULT_COVER_FOR_VIDEO_STYLE[video_style]]
+    return ["xhs-viral"]
+
+
+async def render_covers(
+    cfg: dict,
+    out_dir: Path,
+    mode: str,
+    style: str | None = None,
+    layout: str | None = None,
+    video_style: str | None = None,
+) -> list[Path]:
     from playwright.async_api import async_playwright
 
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = cfg.get("slug", "promo")
-    modes = ["landscape", "portrait"] if mode == "both" else [mode]
+    if mode == "both":
+        modes = ["landscape", "portrait"]
+    elif mode == "all":
+        modes = ["landscape", "portrait", "square"]
+    else:
+        modes = [mode]
+    styles_to_run = _resolve_cover_styles(cfg, style, video_style=video_style)
+    multi_style = len(styles_to_run) > 1
     outputs: list[Path] = []
     async with async_playwright() as pw:
         browser = await _launch_browser(pw)
-        for m in modes:
-            w, h = COVER_SIZES[m]
-            page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
-            await page.goto((TEMPLATES / "cover.html").as_uri())
-            await page.evaluate("([cfg, m]) => window.initCover(cfg, m)", [cfg, m])
-            out_path = out_dir / f"{slug}-cover-{m}.png"
-            await page.screenshot(path=str(out_path))
-            print(f"[cover] {out_path} ({w}x{h})", flush=True)
-            outputs.append(out_path)
-            await page.close()
+        for st in styles_to_run:
+            for m in modes:
+                w, h = COVER_SIZES[m]
+                page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+                await page.goto((TEMPLATES / "cover.html").as_uri())
+                await page.evaluate("([cfg, m, st, ly]) => window.initCover(cfg, m, st, ly)", [cfg, m, st, layout])
+                out_name = f"{slug}-cover-{st}-{m}.png" if multi_style else f"{slug}-cover-{m}.png"
+                out_path = out_dir / out_name
+                await page.screenshot(path=str(out_path))
+                eff_layout = layout or cfg.get("cover", {}).get("layout") or ("left" if m == "landscape" else "top")
+                print(f"[cover] {out_path} ({w}x{h}, style={st}, layout={eff_layout})", flush=True)
+                outputs.append(out_path)
+                await page.close()
         await browser.close()
     return outputs
 
@@ -327,7 +470,9 @@ async def render_video(
 
             tmp_dir = Path(tempfile.mkdtemp(prefix="publicity_studio_"))
             try:
-                bgm_wav = prepare_bgm(bgm_choice, duration, cfg_dir, tmp_dir)
+                sfx_events = _collect_sfx_events(cfg, st, duration)
+                bgm_wav = prepare_bgm(bgm_choice, duration, cfg_dir, tmp_dir, sfx_events=sfx_events)
+                render_cfg = prepare_clip_frames(cfg, tmp_dir, duration, st)
                 total = int(round(duration * FPS))
                 chunk = (total + workers - 1) // workers
                 segs: list[Path] = []
@@ -339,12 +484,12 @@ async def render_video(
                             continue
                         sp = tmp_dir / f"seg{i:02d}.mp4"
                         segs.append(sp)
-                        tasks.append(_video_worker(pw, cfg, opts, i, fr, sp))
+                        tasks.append(_video_worker(pw, render_cfg, opts, i, fr, sp))
                     await asyncio.gather(*tasks)
 
                 lst = tmp_dir / "concat.txt"
                 lst.write_text("".join(f"file '{p}'\n" for p in segs), encoding="utf-8")
-                bgm_tag = bgm_choice if bgm_choice in ("synthwave", "upbeat") else "custom"
+                bgm_tag = bgm_choice if bgm_choice in ("synthwave", "upbeat", "groove") else "custom"
                 out_mp4 = out_dir / f"{slug}-{int(round(duration))}s-{st}-{asp}-{bgm_tag}.mp4"
                 subprocess.run(
                     [
@@ -377,34 +522,53 @@ def main(argv: list[str] | None = None):
     p_init = sub.add_parser("init", help="Create a starter JSON config for a new product")
     p_init.add_argument("output", help="Output JSON file path (e.g. my-app.json)")
 
-    p_cov = sub.add_parser("cover", help="Render 4:3 landscape & 3:4 portrait Douyin-standard covers")
+    p_cov = sub.add_parser("cover", help="Render Douyin & Xiaohongshu HD covers (4:3, 3:4, 1:1)")
     p_cov.add_argument("--config", required=True, help="Path to product JSON config")
     p_cov.add_argument("--out", default="./dist", help="Output directory")
-    p_cov.add_argument("--mode", choices=["both", "landscape", "portrait"], default="both")
+    p_cov.add_argument("--mode", choices=["both", "landscape", "portrait", "square", "all"], default="both")
+    p_cov.add_argument(
+        "--style",
+        choices=["xhs-viral", "xhs-clean", "dark-impact", "editorial-bold", "all"],
+        help="Cover visual style (default from config or xhs-viral; 'all' renders all 4 styles)",
+    )
+    p_cov.add_argument(
+        "--layout",
+        choices=["auto", "top", "left", "bottom"],
+        help="Title placement per Douyin guidelines: top, left, bottom, or auto (3:4->top, 4:3->left)",
+    )
 
     p_vid = sub.add_parser("video", help="Render promo video(s) or preview stills")
     p_vid.add_argument("--config", required=True, help="Path to product JSON config")
     p_vid.add_argument("--out", default="./dist", help="Output directory")
     p_vid.add_argument(
         "--style",
-        choices=["pastel-island", "dark-cinema", "kinetic-editorial", "all"],
-        help="Override visual style (or 'all' to render all 3 styles)",
+        choices=["pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow", "all"],
+        help="Override visual style (or 'all' to render all 4 styles)",
     )
     p_vid.add_argument("--aspect", choices=["landscape", "portrait", "both"], default="landscape")
     p_vid.add_argument("--duration", type=float, help="Duration in seconds (default from config or 24)")
-    p_vid.add_argument("--bgm", help="Built-in 'synthwave' | 'upbeat' or path to MP3/WAV/MP4")
+    p_vid.add_argument("--bgm", help="Built-in 'synthwave' | 'upbeat' | 'groove' or path to MP3/WAV/MP4")
     p_vid.add_argument("--workers", type=int, default=4, help="Parallel Chrome render workers")
     p_vid.add_argument("--stills", help="Comma-separated timestamps to render preview PNGs instead of MP4")
+    p_vid.add_argument("--no-sfx", action="store_true", help="Disable synthesized UI micro-SFX (typewriter/click/whoosh)")
 
     p_bgm = sub.add_parser("bgm", help="Generate standalone royalty-free 105-BPM background music")
-    p_bgm.add_argument("--style", choices=["synthwave", "upbeat"], default="synthwave")
+    p_bgm.add_argument("--style", choices=["synthwave", "upbeat", "groove"], default="synthwave")
     p_bgm.add_argument("--duration", type=float, default=24.0)
     p_bgm.add_argument("--out", required=True, help="Output WAV path")
 
     p_all = sub.add_parser("all", help="Render both covers and video from config")
     p_all.add_argument("--config", required=True)
     p_all.add_argument("--out", default="./dist")
-    p_all.add_argument("--style", choices=["pastel-island", "dark-cinema", "kinetic-editorial", "all"])
+    p_all.add_argument("--style", choices=["pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow", "all"])
+    p_all.add_argument("--no-sfx", action="store_true", help="Disable synthesized UI micro-SFX")
+    p_all.add_argument(
+        "--cover-style",
+        choices=["xhs-viral", "xhs-clean", "dark-impact", "editorial-bold", "all"],
+        help="Override cover visual style (defaults to config cover.style or auto-matched to video style)",
+    )
+    p_all.add_argument("--cover-mode", choices=["both", "landscape", "portrait", "square", "all"], default="both")
+    p_all.add_argument("--cover-layout", choices=["auto", "top", "left", "bottom"], help="Override cover title placement")
     p_all.add_argument("--aspect", choices=["landscape", "portrait", "both"], default="landscape")
     p_all.add_argument("--duration", type=float)
     p_all.add_argument("--bgm")
@@ -439,8 +603,11 @@ def main(argv: list[str] | None = None):
     out_dir = Path(args.out).resolve()
     vcfg = cfg.get("video", {})
 
+    if getattr(args, "no_sfx", False):
+        cfg.setdefault("video", {})["sfx"] = False
+
     if args.cmd == "cover":
-        asyncio.run(render_covers(cfg, out_dir, args.mode))
+        asyncio.run(render_covers(cfg, out_dir, args.mode, style=args.style, layout=args.layout))
     elif args.cmd == "video":
         chosen_style = args.style or vcfg.get("style", "dark-cinema")
         chosen_bgm = args.bgm if args.bgm else (None if chosen_style == "all" else vcfg.get("bgm"))
@@ -456,7 +623,7 @@ def main(argv: list[str] | None = None):
     elif args.cmd == "all":
         chosen_style = args.style or vcfg.get("style", "dark-cinema")
         chosen_bgm = args.bgm if args.bgm else (None if chosen_style == "all" else vcfg.get("bgm"))
-        asyncio.run(render_covers(cfg, out_dir, "both"))
+        asyncio.run(render_covers(cfg, out_dir, args.cover_mode, style=args.cover_style, layout=args.cover_layout, video_style=chosen_style))
         asyncio.run(render_video(
             cfg, cfg_path.parent, out_dir,
             style=chosen_style,

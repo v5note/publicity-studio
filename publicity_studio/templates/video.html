@@ -29,7 +29,9 @@
     position: absolute; left: 50%; top: 54%; border-radius: 18px; overflow: hidden; background: #fff;
     box-shadow: 0 50px 120px rgba(70,40,90,.28), 0 14px 36px rgba(40,20,50,.16), 0 0 0 1px rgba(0,0,0,.06);
   }
-  .theme-pastel .pwin img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .theme-pastel .pwin .media-wrap { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .theme-pastel .pwin img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
+  .theme-pastel .pwin img.scroll-img { width: 100%; height: auto; min-height: 100%; object-fit: unset; }
   .theme-pastel .hcard {
     position: absolute; background: rgba(255,255,255,.95); border-radius: 16px; padding: 20px 24px;
     box-shadow: 0 28px 64px rgba(70,40,90,.22), 0 0 0 1px rgba(0,0,0,.05);
@@ -65,7 +67,9 @@
     position: absolute; left: 50%; top: 47%; border-radius: 20px; overflow: hidden; background: #0d1410;
     box-shadow: 0 50px 140px rgba(0,0,0,0.85), 0 0 0 1px rgba(116,212,164,0.26), 0 0 80px rgba(52,211,153,0.14);
   }
-  .theme-dark .pwin img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .theme-dark .pwin .media-wrap { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .theme-dark .pwin img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
+  .theme-dark .pwin img.scroll-img { width: 100%; height: auto; min-height: 100%; object-fit: unset; }
   .theme-dark .hcard {
     position: absolute; padding: 14px 22px; border-radius: 14px;
     background: rgba(16,26,20,0.88); border: 1px solid rgba(255,255,255,0.12);
@@ -103,7 +107,9 @@
   .epanel.ink { background: #111111; color: #f5f1e8; }
   .epanel.vermilion { background: #e53e30; color: #fff; }
   .epanel.marigold { background: #f59e0b; color: #111; }
-  .epanel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .epanel .media-wrap { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .epanel img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
+  .epanel img.scroll-img { width: 100%; height: auto; min-height: 100%; object-fit: unset; }
   .epad { padding: 44px 40px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
   .ebignum { font: 900 136px "SF Pro Display", -apple-system; line-height: 0.92; letter-spacing: -0.04em; }
   .ekicker { font: 700 18px "SF Mono", Menlo, monospace; letter-spacing: 0.12em; opacity: 0.78; margin-bottom: 12px; }
@@ -111,6 +117,149 @@
   .esub { font-size: 23px; font-weight: 600; line-height: 1.5; margin-top: 16px; opacity: 0.88; }
   .epills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
   .epill { padding: 7px 15px; border-radius: 999px; font: 700 18px "SF Mono", Menlo, monospace; border: 2px solid currentColor; }
+
+  /* ==================== THEME: CLEAN WORKFLOW (Qoder Forge Studio White) ==================== */
+  .theme-workflow { color: #111827; --wf-accent: #10b981; --wf-accent-soft: #dcfce7; --wf-accent-ink: #047857; }
+  .theme-workflow #bg { position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%); }
+  .theme-workflow .orb { display: none; }
+  .theme-workflow .grid-bg {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(17,24,39,0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Workflow Top Brand + Stepper */
+  .wf-header {
+    position: absolute; left: 72px; right: 72px; top: 44px; z-index: 42;
+    display: none; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .portrait .wf-header { left: 40px; right: 40px; top: 56px; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .wf-brand { display: flex; align-items: center; gap: 12px; flex: none; }
+  .wf-brand .wfic { width: 36px; height: 36px; border-radius: 9px; background: #fff; border: 1px solid #e5e7eb; padding: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .wf-brand .wfic img { width: 100%; height: 100%; object-fit: contain; }
+  .wf-brand span { font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+
+  .wf-stepper {
+    display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
+    background: rgba(255,255,255,0.92); border: 1px solid #e5e7eb; border-radius: 999px;
+    padding: 8px 16px; box-shadow: 0 6px 24px rgba(15,23,42,0.05);
+  }
+  .portrait .wf-stepper { width: 100%; justify-content: space-between; padding: 8px 12px; gap: 6px; overflow: hidden; }
+  .wf-step-item {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    font-size: 17px; font-weight: 600; color: #6b7280; white-space: nowrap;
+    transition: none;
+  }
+  .portrait .wf-step-item { font-size: 16px; padding: 6px 10px; gap: 5px; }
+  .wf-step-item .snum { font: 700 15px "SF Mono", Menlo, monospace; opacity: 0.72; }
+  .wf-step-item.active { background: var(--wf-accent-soft); color: var(--wf-accent-ink); font-weight: 800; }
+  .wf-step-item.active .snum { opacity: 1; }
+  .wf-step-sep { width: 22px; height: 1.5px; background: #e5e7eb; flex: none; }
+  .portrait .wf-step-sep { width: 10px; }
+
+  /* Workflow Overview Card Wall */
+  .wf-overview-wrap {
+    position: absolute; left: 72px; right: 72px; top: 136px; bottom: 72px;
+    display: flex; flex-direction: column; justify-content: center; gap: 38px;
+  }
+  .portrait .wf-overview-wrap { left: 42px; right: 42px; top: 160px; bottom: 90px; gap: 30px; }
+  .wf-ov-head h2 { font-size: 56px; font-weight: 900; letter-spacing: -0.025em; color: #111827; }
+  .portrait .wf-ov-head h2 { font-size: 48px; }
+  .wf-ov-head p { font-size: 24px; color: #6b7280; margin-top: 10px; font-weight: 500; }
+  .wf-grid { display: grid; gap: 22px; align-items: stretch; }
+  .wf-card {
+    background: #ffffff; border: 1.5px solid #e5e7eb; border-radius: 20px;
+    padding: 26px 24px 22px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.05);
+    position: relative; overflow: hidden;
+  }
+  .wf-card.active {
+    border-color: var(--wf-accent);
+    box-shadow: 0 0 0 2px var(--wf-accent), 0 24px 56px rgba(16,185,129,0.16);
+  }
+  .wf-card .cnum { font: 800 36px "SF Pro Display", -apple-system; color: #d1d5db; line-height: 1; }
+  .wf-card.active .cnum { color: var(--wf-accent); }
+  .wf-card .cttl { font-size: 26px; font-weight: 800; color: #111827; line-height: 1.25; }
+  .wf-card .csub { font-size: 17px; color: #6b7280; line-height: 1.48; min-height: 48px; }
+  .wf-card .cthumb {
+    margin-top: auto; height: 170px; border-radius: 12px; overflow: hidden;
+    border: 1px solid #eef0f3; background: #f8fafc; position: relative;
+  }
+  .wf-card .cthumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .wf-card .cthumb .mini-term {
+    padding: 12px 14px; font: 500 12px "SF Mono", Menlo, monospace; line-height: 1.6;
+    background: #0f172a; color: #cbd5e1; height: 100%; overflow: hidden;
+  }
+
+  /* Workflow Detail Window & Auto-Fade Lower-Left Callout */
+  .wf-detail-stage {
+    position: absolute; left: 96px; right: 96px; top: 132px; bottom: 58px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portrait .wf-detail-stage { left: 36px; right: 36px; top: 200px; bottom: 120px; }
+  .wf-win {
+    width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #ffffff;
+    border: 1.5px solid #e5e7eb;
+    box-shadow: 0 36px 90px rgba(15,23,42,0.12), 0 8px 24px rgba(15,23,42,0.06);
+    display: flex; flex-direction: column; position: relative;
+  }
+  .wf-win-bar {
+    height: 40px; padding: 0 18px; background: #f8fafc; border-bottom: 1px solid #e5e7eb;
+    display: flex; align-items: center; justify-content: space-between; flex: none;
+  }
+  .wf-win-dots { display: flex; gap: 8px; }
+  .wf-win-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .wf-win-dots i:nth-child(1) { background: #ff5f57; }
+  .wf-win-dots i:nth-child(2) { background: #febc2e; }
+  .wf-win-dots i:nth-child(3) { background: #28c840; }
+  .wf-win-title { font: 600 14px "SF Mono", Menlo, monospace; color: #6b7280; }
+  .wf-win .media-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #fff; }
+  .wf-win .media-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
+  .wf-win .media-wrap img.scroll-img { width: 100%; height: auto; min-height: 100%; object-fit: unset; }
+
+  /* Auto-fade Lower-Left Callout (matches Qoder Forge 00:15 / 00:24 / 00:36 / 00:47) */
+  .wf-callout {
+    position: absolute; left: 36px; bottom: 32px; z-index: 30; max-width: 580px;
+    padding: 20px 26px; border-radius: 14px;
+    background: rgba(24, 28, 34, 0.88); backdrop-filter: blur(18px);
+    color: #ffffff; box-shadow: 0 20px 48px rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .portrait .wf-callout { left: 24px; right: 24px; bottom: 28px; max-width: none; }
+  .wf-callout .co-ttl { font-size: 28px; font-weight: 800; line-height: 1.25; }
+  .wf-callout .co-sub { font-size: 18px; color: rgba(255,255,255,0.82); margin-top: 6px; line-height: 1.45; }
+
+  /* Typewriter Intro (Qoder Forge 00:00 - 00:03) */
+  .tw-box {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 64px;
+  }
+  .tw-brand { display: flex; align-items: center; gap: 22px; }
+  .tw-logo { width: 112px; height: 112px; border-radius: 26px; background: #fff; padding: 12px; box-shadow: 0 16px 40px rgba(15,23,42,0.1); border: 1px solid rgba(0,0,0,0.06); }
+  .tw-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .tw-name { font-size: 104px; font-weight: 900; letter-spacing: -0.03em; }
+  .portrait .tw-name { font-size: 82px; }
+  .tw-line {
+    margin-top: 26px; font: 500 34px "SF Mono", "JetBrains Mono", Menlo, monospace;
+    opacity: 0.72; min-height: 48px; letter-spacing: 0.01em;
+  }
+  .portrait .tw-line { font-size: 26px; }
+  .tw-caret { display: inline-block; width: 3px; height: 1.05em; background: currentColor; vertical-align: -0.15em; margin-left: 4px; }
+
+  /* Simulated Animated Cursor & Click Ripple */
+  .sim-cursor {
+    position: absolute; left: 0; top: 0; z-index: 35; pointer-events: none;
+    display: none; transform-origin: 4px 2px;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.32));
+  }
+  .sim-ripple {
+    position: absolute; left: 0; top: 0; z-index: 34; pointer-events: none;
+    width: 64px; height: 64px; margin-left: -32px; margin-top: -32px;
+    border-radius: 50%; border: 3.5px solid #10b981;
+    background: rgba(16,185,129,0.22);
+    display: none;
+  }
 
   /* Shared Terminal */
   .term-box {
@@ -121,20 +270,22 @@
   .term-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; display: block; }
   .term-bar i:nth-child(2){background:#febc2e} .term-bar i:nth-child(3){background:#28c840}
   .term-pre { padding: 32px 38px; font: 500 25px "SF Mono", Menlo, monospace; line-height: 1.85; white-space: pre-wrap; }
-  .term-pre .g { color: #52e0a1; } .term-pre .y { color: #f5b553; } .term-pre .m { color: #748c7e; }
+  .term-pre .g { color: #52e0a1; } .term-pre .c { color: #38bdf8; } .term-pre .y { color: #f5b553; } .term-pre .m { color: #748c7e; }
 
   /* Shared Hook Center & Finale */
   .center-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; }
   .stmt-txt { font-size: 108px; font-weight: 900; line-height: 1.18; letter-spacing: -0.02em; }
-  .portrait .stmt-txt { font-size: 88px; }
-  .end-logo { width: 176px; height: 176px; border-radius: 40px; background: #fff; padding: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.28); }
+  .portrait .stmt-txt { font-size: 84px; }
+  .end-logo { width: 176px; height: 176px; border-radius: 40px; background: #fff; padding: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.22); }
   .end-logo img { width: 100%; height: 100%; object-fit: contain; }
   .end-name { font-size: 112px; font-weight: 900; margin-top: 28px; letter-spacing: -0.025em; }
+  .portrait .end-name { font-size: 86px; }
   .end-name span { font-size: 56px; font-weight: 600; opacity: 0.72; margin-left: 16px; }
   .end-sub { font-size: 34px; margin-top: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
   .end-badge { font-size: 22px; font-weight: 800; padding: 6px 18px; border-radius: 999px; background: #14121a; color: #fff; }
   .theme-dark .end-badge { background: #52e0a1; color: #07120c; }
   .theme-editorial .end-badge { background: #e53e30; color: #fff; border: 2px solid #111; }
+  .theme-workflow .end-badge { background: #dcfce7; color: #047857; border: 1px solid #86efac; }
   .end-url { margin-top: 28px; font: 600 24px "SF Mono", Menlo, monospace; padding: 10px 26px; border-radius: 999px; border: 1.5px solid currentColor; opacity: 0.85; }
   .end-plat { margin-top: 20px; font: 600 18px "SF Mono", Menlo, monospace; letter-spacing: 0.14em; opacity: 0.6; }
 
@@ -153,6 +304,10 @@
     <div class="tb-l"><div class="tb-ic"><img id="tbLogo"></div><span id="tbBrand"></span></div>
     <div style="display:flex;align-items:center;gap:14px"><span id="tbSec">00 / INTRO</span><span class="tb-tag" id="tbVer"></span></div>
   </div>
+  <div id="wfHeader" class="wf-header">
+    <div class="wf-brand"><div class="wfic" id="wfLogoBox"><img id="wfLogo"></div><span id="wfBrandName"></span></div>
+    <div class="wf-stepper" id="wfStepper"></div>
+  </div>
   <div id="wm"><div class="wic"><img id="wmLogo"></div><span id="wmName"></span><span class="wver" id="wmVer"></span></div>
   <div id="world"></div>
   <div id="pill"><div class="pic"><img id="pillLogo"></div><div id="pillTx"></div></div>
@@ -167,10 +322,157 @@ const eo = t => 1 - Math.pow(1 - t, 3);
 const eo5 = t => 1 - Math.pow(1 - t, 5);
 const eio = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
 const back = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
-const prog = (t, a, d) => clamp((t - a) / d);
+const prog = (t, a, d) => clamp((t - a) / Math.max(0.0001, d));
 const el = (tag, cls, p, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (p) p.appendChild(e); return e; };
 
+const CURSOR_SVG = `<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M7 4L28 18.5L17.8 20.6L13.6 30L7 4Z" fill="#111827" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>`;
+
 let CFG, STYLE, W, H, P, DUR, TIMELINE = [];
+
+function stripTags(html) {
+  return (html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').trim();
+}
+
+function buildMediaHtml(sl, isPortrait) {
+  if (sl.type === 'terminal') {
+    return `<div style="width:100%;height:100%;background:#0f172a;padding:${isPortrait ? '28px 26px' : '34px 40px'};display:flex;align-items:center">
+      <pre class="term-pre" style="padding:0;font-size:${isPortrait ? 20 : 24}px"></pre>
+    </div>`;
+  }
+  const src = sl.type === 'clip'
+    ? ((sl._clipFrames && sl._clipFrames[0]) || sl.poster || sl.image || '')
+    : (sl.image || '');
+  const imgCls = sl.type === 'scroll' ? 'scroll-img' : '';
+  return `<div class="media-wrap">
+    <img class="main-img ${imgCls}" src="${src}" />
+    <div class="sim-ripple"></div>
+    <div class="sim-cursor">${CURSOR_SVG}</div>
+  </div>`;
+}
+
+function computeFocusTransform(sl, normU, wrapW, wrapH) {
+  if (!sl.focus) return null;
+  let tx = 0.5, ty = 0.5, sc = 1.0;
+  if (Array.isArray(sl.focus) && sl.focus.length) {
+    const kfs = [{ t: 0, x: 0.5, y: 0.5, scale: 1.0 }, ...sl.focus];
+    let cur = kfs[0], nxt = kfs[kfs.length - 1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      if (normU >= kfs[i].t && normU <= kfs[i + 1].t) {
+        cur = kfs[i]; nxt = kfs[i + 1]; break;
+      }
+      if (normU > kfs[i + 1].t) cur = nxt = kfs[i + 1];
+    }
+    const localT = cur === nxt ? 1 : eio(clamp((normU - cur.t) / Math.max(0.001, nxt.t - cur.t)));
+    tx = lerp(cur.x ?? 0.5, nxt.x ?? 0.5, localT);
+    ty = lerp(cur.y ?? 0.5, nxt.y ?? 0.5, localT);
+    sc = lerp(cur.scale ?? 1.0, nxt.scale ?? 1.0, localT);
+  } else if (typeof sl.focus === 'object') {
+    const f = sl.focus;
+    const s0 = f.start ?? 0.20, s1 = f.end ?? 0.85, ramp = 0.14;
+    let amt = 0;
+    if (normU >= s0 && normU <= s1) {
+      amt = eo5(clamp((normU - s0) / ramp));
+    } else if (normU > s1) {
+      amt = 1 - eo(clamp((normU - s1) / ramp));
+    }
+    tx = f.x ?? 0.5;
+    ty = f.y ?? 0.5;
+    sc = lerp(1.0, f.scale ?? 1.75, amt);
+  }
+  const ox = clamp(wrapW * 0.5 - tx * wrapW * sc, wrapW * (1 - sc), 0);
+  const oy = clamp(wrapH * 0.5 - ty * wrapH * sc, wrapH * (1 - sc), 0);
+  return { sc, ox, oy };
+}
+
+function applyMediaMotion(containerEl, sl, u, D, dir) {
+  const wrap = containerEl.querySelector('.media-wrap');
+  const img = containerEl.querySelector('img.main-img');
+  if (!wrap || !img) return;
+  const normU = clamp(u / Math.max(0.001, D));
+  const wrapW = wrap.clientWidth || 1200;
+  const wrapH = wrap.clientHeight || 675;
+
+  // 1. Frame-accurate video clip swap
+  if (sl.type === 'clip' && Array.isArray(sl._clipFrames) && sl._clipFrames.length) {
+    const fps = sl._clipFps || 30;
+    const fIdx = Math.min(sl._clipFrames.length - 1, Math.max(0, Math.floor(u * fps)));
+    const nextSrc = sl._clipFrames[fIdx];
+    if (img.dataset.curSrc !== nextSrc) {
+      img.dataset.curSrc = nextSrc;
+      img.src = nextSrc;
+    }
+  }
+
+  // 2. Motion: scroll vs focus zoom vs gentle Ken Burns
+  let focusInfo = null;
+  if (sl.type === 'scroll') {
+    const imgH = img.naturalHeight && img.naturalWidth ? (wrapW * img.naturalHeight / img.naturalWidth) : wrapH * 1.8;
+    const maxScroll = Math.max(0, imgH - wrapH);
+    const pStart = sl.scrollStart ?? 0;
+    const pEnd = sl.scrollEnd ?? 1;
+    const scrollP = lerp(pStart, pEnd, eio(clamp((normU - 0.08) / 0.84)));
+    img.style.transform = `translate3d(0px, ${-maxScroll * scrollP}px, 0px)`;
+  } else if (sl.focus) {
+    focusInfo = computeFocusTransform(sl, normU, wrapW, wrapH);
+    img.style.transform = `translate3d(${focusInfo.ox.toFixed(1)}px, ${focusInfo.oy.toFixed(1)}px, 0px) scale(${focusInfo.sc.toFixed(4)})`;
+  } else if (sl.type !== 'clip') {
+    const k = eio(normU);
+    const sc = lerp(1.01, STYLE === 'clean-workflow' ? 1.07 : 1.18, k);
+    const dx = lerp(1.5 * dir, -2.0 * dir, k);
+    const dy = lerp(1.0, -1.5, k);
+    img.style.transform = `scale(${sc.toFixed(4)}) translate(${dx.toFixed(2)}%, ${dy.toFixed(2)}%)`;
+  } else {
+    img.style.transform = 'none';
+  }
+
+  // 3. Simulated animated cursor + click ripple
+  const curEl = wrap.querySelector('.sim-cursor');
+  const ripEl = wrap.querySelector('.sim-ripple');
+  if (curEl && Array.isArray(sl.cursor) && sl.cursor.length) {
+    const pts = sl.cursor;
+    if (normU < (pts[0].t ?? 0) - 0.02) {
+      curEl.style.display = 'none';
+      if (ripEl) ripEl.style.display = 'none';
+    } else {
+      let p0 = pts[0], p1 = pts[pts.length - 1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (normU >= pts[i].t && normU <= pts[i + 1].t) { p0 = pts[i]; p1 = pts[i + 1]; break; }
+        if (normU > pts[i + 1].t) p0 = p1 = pts[i + 1];
+      }
+      const segT = p0 === p1 ? 1 : eio(clamp((normU - p0.t) / Math.max(0.001, p1.t - p0.t)));
+      let cx = lerp(p0.x, p1.x, segT) * wrapW;
+      let cy = lerp(p0.y, p1.y, segT) * wrapH;
+      if (focusInfo) {
+        cx = cx * focusInfo.sc + focusInfo.ox;
+        cy = cy * focusInfo.sc + focusInfo.oy;
+      }
+
+      // Check active click ripple
+      let clickScale = 1.0;
+      let ripVis = false;
+      for (const pt of pts) {
+        if (pt.click && normU >= pt.t && normU <= pt.t + 0.12) {
+          const ct = (normU - pt.t) / 0.12;
+          clickScale = ct < 0.35 ? lerp(1.0, 0.82, ct / 0.35) : lerp(0.82, 1.0, (ct - 0.35) / 0.65);
+          if (ripEl) {
+            let rx = pt.x * wrapW, ry = pt.y * wrapH;
+            if (focusInfo) { rx = rx * focusInfo.sc + focusInfo.ox; ry = ry * focusInfo.sc + focusInfo.oy; }
+            ripEl.style.display = 'block';
+            ripEl.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px) scale(${lerp(0.25, 1.45, eo(ct)).toFixed(3)})`;
+            ripEl.style.opacity = (1 - ct).toFixed(3);
+            ripVis = true;
+          }
+          break;
+        }
+      }
+      if (ripEl && !ripVis) ripEl.style.display = 'none';
+      curEl.style.display = 'block';
+      curEl.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(${clickScale.toFixed(3)})`;
+    }
+  }
+}
 
 window.initVideo = async function(cfg, opts) {
   CFG = cfg;
@@ -180,10 +482,16 @@ window.initVideo = async function(cfg, opts) {
 
   const stage = document.getElementById('stage');
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
-  const themeCls = STYLE === 'pastel-island' ? 'theme-pastel' : (STYLE === 'kinetic-editorial' ? 'theme-editorial' : 'theme-dark');
+  const themeCls =
+    STYLE === 'pastel-island' ? 'theme-pastel'
+    : STYLE === 'kinetic-editorial' ? 'theme-editorial'
+    : STYLE === 'clean-workflow' ? 'theme-workflow'
+    : 'theme-dark';
   stage.className = `${themeCls} ${P ? 'portrait' : 'landscape'}`;
+  if (cfg.video?.accent && STYLE === 'clean-workflow') {
+    stage.style.setProperty('--wf-accent', cfg.video.accent);
+  }
 
-  // Background orbs
   const o1 = document.getElementById('o1'), o2 = document.getElementById('o2');
   o1.style.width = o1.style.height = Math.max(W, H) * 0.55 + 'px';
   o2.style.width = o2.style.height = Math.max(W, H) * 0.50 + 'px';
@@ -192,41 +500,64 @@ window.initVideo = async function(cfg, opts) {
 
   const b = cfg.brand || {}, v = cfg.video || {};
   const logo = b.logo || '';
-  for (const id of ['pillLogo', 'wmLogo', 'tbLogo']) {
-    const el = document.getElementById(id);
-    if (logo) { el.src = logo; } else { el.style.display = 'none'; }
+  for (const id of ['pillLogo', 'wmLogo', 'tbLogo', 'wfLogo']) {
+    const node = document.getElementById(id);
+    if (logo) { node.src = logo; } else { node.style.display = 'none'; }
   }
+  if (!logo) document.getElementById('wfLogoBox').style.display = 'none';
   document.getElementById('wmName').textContent = b.name || '';
   document.getElementById('wmVer').textContent = b.version || '';
   document.getElementById('tbBrand').textContent = `${(b.name || '').toUpperCase()} ${b.cnName || ''}`;
   document.getElementById('tbVer').textContent = b.version || 'v1.0';
+  document.getElementById('wfBrandName').textContent = b.name || 'Product';
   if (STYLE === 'dark-cinema') document.getElementById('wm').style.display = 'flex';
   if (STYLE === 'kinetic-editorial') document.getElementById('topbar').style.display = 'flex';
 
-  // Compute beat-aligned timeline scaled to DUR (base 24s = 105 BPM)
   const sc = DUR / 24.0;
   const tHookEnd = 3.43 * sc;
-  const tBodyEnd = 18.60 * sc;
+  const tBodyEnd = (STYLE === 'clean-workflow' ? 20.60 : 18.60) * sc;
   const tFin = 19.25 * sc;
-  const tEndStart = 21.30 * sc;
+  const tEndStart = (STYLE === 'clean-workflow' ? 20.60 : 21.30) * sc;
   const slides = v.slides || [];
   const slideDur = (tBodyEnd - tHookEnd) / Math.max(1, slides.length);
+
+  // Build workflow top stepper
+  const wfStepper = document.getElementById('wfStepper');
+  wfStepper.innerHTML = slides.map((sl, i) => {
+    const num = sl.bigNum || String(i + 1).padStart(2, '0');
+    const shortName = sl.stepLabel || stripTags(sl.title).slice(0, 8) || `步骤 ${num}`;
+    const sep = i < slides.length - 1 ? '<span class="wf-step-sep"></span>' : '';
+    return `<div class="wf-step-item" data-step="${i}"><span class="snum">${num}</span><span>${shortName}</span></div>${sep}`;
+  }).join('');
 
   const world = document.getElementById('world');
   world.innerHTML = '';
   TIMELINE = [];
 
-  // 1. Hook scene
+  // 1. Hook / Intro scene
   const hookEl = el('div', 'scene', world);
   const hk = v.hook || {};
   const hkItems = (hk.items || []).slice(0, 6);
-  if (STYLE === 'kinetic-editorial') {
+  const useTypewriter = STYLE === 'clean-workflow' || hk.mode === 'typewriter';
+
+  if (useTypewriter) {
+    const twText = hk.typewriterText || b.tagline || stripTags(hk.title) || 'Built for modern workflows';
+    hookEl.innerHTML = `<div class="tw-box" id="twBox">
+      <div class="tw-brand">
+        ${logo ? `<div class="tw-logo"><img src="${logo}" /></div>` : ''}
+        <div class="tw-name">${b.name || 'Product'}</div>
+      </div>
+      <div class="tw-line"><span id="twTyped"></span><span class="tw-caret" id="twCaret"></span></div>
+    </div>`;
+    TIMELINE.push({ kind: 'hook', mode: 'typewriter', twText, t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / INTRO', cap: '' });
+  } else if (STYLE === 'kinetic-editorial') {
     hookEl.innerHTML = `<div style="position:absolute;inset:110px 48px 48px;display:flex;flex-direction:column;justify-content:center">
       <div id="hkBig" style="font-size:${P?88:124}px;font-weight:900;line-height:1.08;letter-spacing:-0.03em">${hk.titleEditorial || hk.title || b.name}</div>
       <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:40px" id="hkStks">
         ${hkItems.map((it, i) => `<div class="hstk" style="padding:13px 22px;border:2.5px solid #111;border-radius:12px;font:700 ${P?22:25}px 'SF Mono',Menlo,monospace;background:${['#fde68a','#bfdbfe','#fecaca','#fff'][i%4]};box-shadow:6px 6px 0 #111">${it.label}</div>`).join('')}
       </div>
     </div>`;
+    TIMELINE.push({ kind: 'hook', mode: 'editorial', t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
   } else {
     const coords = P
       ? [[.06,.22],[.52,.24],[.05,.46],[.52,.48],[.08,.70],[.50,.72]]
@@ -239,19 +570,64 @@ window.initVideo = async function(cfg, opts) {
       const c = el('div', 'hcard', hookEl, `<span>${it.label}</span><span class="htag">${it.tag || ''}</span>`);
       c._x = coords[i][0] * W; c._y = coords[i][1] * H;
     });
+    TIMELINE.push({ kind: 'hook', mode: 'cards', t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
   }
-  TIMELINE.push({ kind: 'hook', t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
 
   // 2. Slide scenes
   const winW = P ? W * 0.88 : 1400, winH = winW * 9 / 16;
   const COLORS = ['cobalt', 'ink', 'marigold', 'vermilion'];
+
+  // For clean-workflow, pre-build a reusable Overview Card Wall overlay inside each slide for seamless zoom-in/out!
+  const wfOverviewHtml = (activeIdx) => {
+    const cols = P ? Math.min(2, Math.max(1, slides.length)) : Math.min(4, Math.max(2, slides.length));
+    const wfTitle = v.workflowTitle || `${b.name || 'Product'} 如何完成一次交付`;
+    const wfSub = v.workflowSubtitle || b.tagline || '围绕目标组织流程，每一步清晰可验证';
+    const cardsHtml = slides.map((sl, i) => {
+      const num = sl.bigNum || String(i + 1).padStart(2, '0');
+      const thumbSrc = sl.type === 'clip' ? ((sl._clipFrames && sl._clipFrames[0]) || sl.poster || sl.image || '') : (sl.image || '');
+      const thumbInner = sl.type === 'terminal'
+        ? `<div class="mini-term">${(sl.lines || []).slice(0, 3).join('<br>')}</div>`
+        : (thumbSrc ? `<img src="${thumbSrc}" />` : `<div class="mini-term">${sl.eyebrow || num}</div>`);
+      return `<div class="wf-card ${i === activeIdx ? 'active' : ''}" data-card="${i}">
+        <div class="cnum">${num}</div>
+        <div class="cttl">${stripTags(sl.title) || `步骤 ${num}`}</div>
+        <div class="csub">${sl.sub || ''}</div>
+        <div class="cthumb">${thumbInner}</div>
+      </div>`;
+    }).join('');
+    return `<div class="wf-overview-wrap">
+      <div class="wf-ov-head"><h2>${wfTitle}</h2><p>${wfSub}</p></div>
+      <div class="wf-grid" style="grid-template-columns:repeat(${cols}, 1fr)">${cardsHtml}</div>
+    </div>`;
+  };
+
   slides.forEach((sl, idx) => {
     const sEl = el('div', 'scene', world);
     const t0 = tHookEnd + idx * slideDur, t1 = t0 + slideDur;
     const numStr = String(idx + 1).padStart(2, '0');
     const idxLbl = `${numStr} / ${String(slides.length).padStart(2, '0')}`;
 
-    if (STYLE === 'kinetic-editorial') {
+    if (STYLE === 'clean-workflow') {
+      const winTitle = sl.termTitle || sl.eyebrow || `${b.name || 'App'} · ${stripTags(sl.title)}`;
+      sEl.innerHTML = `
+        <div class="wf-ov-layer" style="position:absolute;inset:0;will-change:transform,opacity">${wfOverviewHtml(idx)}</div>
+        <div class="wf-dt-layer" style="position:absolute;inset:0;will-change:transform,opacity">
+          <div class="wf-detail-stage">
+            <div class="wf-win">
+              <div class="wf-win-bar">
+                <div class="wf-win-dots"><i></i><i></i><i></i></div>
+                <div class="wf-win-title">${winTitle}</div>
+                <div style="width:48px"></div>
+              </div>
+              ${buildMediaHtml(sl, P)}
+              <div class="wf-callout">
+                <div class="co-ttl">${stripTags(sl.title) || sl.eyebrow || ''}</div>
+                ${sl.sub ? `<div class="co-sub">${sl.sub}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    } else if (STYLE === 'kinetic-editorial') {
       const layout = idx % 2 === 0 ? 'left-text' : 'right-text';
       const col = sl.color || COLORS[idx % COLORS.length];
       const pillsHtml = (sl.pills || []).length ? `<div class="epills">${sl.pills.map(p => `<span class="epill">${p}</span>`).join('')}</div>` : '';
@@ -259,9 +635,7 @@ window.initVideo = async function(cfg, opts) {
         <div><div class="ekicker">${sl.eyebrow || idxLbl}</div><div class="ebignum">${sl.bigNum || numStr}</div></div>
         <div><div class="etitle">${sl.title || ''}</div><div class="esub">${sl.sub || ''}</div>${pillsHtml}</div>
       </div></div>`;
-      const mediaBox = sl.type === 'terminal'
-        ? `<div class="epanel ink p-shot"><div style="padding:36px 40px;height:100%;display:flex;align-items:center"><pre class="term-pre" style="padding:0;font-size:${P?21:25}px"></pre></div></div>`
-        : `<div class="epanel p-shot"><img src="${sl.image || ''}"></div>`;
+      const mediaBox = `<div class="epanel ${sl.type === 'terminal' ? 'ink' : ''} p-shot">${buildMediaHtml(sl, P)}</div>`;
       sEl.innerHTML = `<div class="bento ${layout}">${layout === 'left-text' ? copyBox + mediaBox : mediaBox + copyBox}</div>`;
     } else {
       if (sl.type === 'terminal') {
@@ -270,21 +644,23 @@ window.initVideo = async function(cfg, opts) {
           <pre class="term-pre"></pre>
         </div></div>`;
       } else {
-        sEl.innerHTML = `<div class="persp"><div class="pwin" style="width:${winW}px;height:${winH}px;margin-left:${-winW/2}px;margin-top:${-winH/2}px"><img src="${sl.image || ''}"></div></div>`;
+        sEl.innerHTML = `<div class="persp"><div class="pwin" style="width:${winW}px;height:${winH}px;margin-left:${-winW/2}px;margin-top:${-winH/2}px">${buildMediaHtml(sl, P)}</div></div>`;
       }
     }
-    TIMELINE.push({ kind: 'slide', sl, idx, idxLbl, t0, t1, el: sEl, lbl: `${numStr} / ${(sl.eyebrow || sl.title || '').replace(/<[^>]+>/g,'')}`, cap: sl.caption || sl.title || '' });
+    TIMELINE.push({ kind: 'slide', sl, idx, idxLbl, t0, t1, el: sEl, lbl: `${numStr} / ${stripTags(sl.eyebrow || sl.title)}`, cap: sl.caption || sl.title || '' });
   });
 
-  // 3. Finale Statement / Flash
-  const finEl = el('div', 'scene', world);
-  const fin = v.finale || {};
-  if (STYLE === 'kinetic-editorial') {
-    finEl.innerHTML = `<div class="center-box" id="flStage"><div id="flWord" style="font-size:${P?104:156}px;font-weight:900;letter-spacing:-0.03em"></div></div>`;
-  } else {
-    finEl.innerHTML = `<div class="center-box" id="stmtBox"><div class="stmt-txt">${fin.statement || b.tagline || b.name}</div></div>`;
+  // 3. Finale Statement / Flash (skipped in clean-workflow where end card carries the clean Qoder Forge finale)
+  if (STYLE !== 'clean-workflow') {
+    const finEl = el('div', 'scene', world);
+    const fin = v.finale || {};
+    if (STYLE === 'kinetic-editorial') {
+      finEl.innerHTML = `<div class="center-box" id="flStage"><div id="flWord" style="font-size:${P?104:156}px;font-weight:900;letter-spacing:-0.03em"></div></div>`;
+    } else {
+      finEl.innerHTML = `<div class="center-box" id="stmtBox"><div class="stmt-txt">${fin.statement || b.tagline || b.name}</div></div>`;
+    }
+    TIMELINE.push({ kind: 'finale', t0: STYLE === 'kinetic-editorial' ? tBodyEnd : tFin - 0.1, t1: tEndStart, el: finEl, fin });
   }
-  TIMELINE.push({ kind: 'finale', t0: STYLE === 'kinetic-editorial' ? tBodyEnd : tFin - 0.1, t1: tEndStart, el: finEl, fin });
 
   // 4. End Card
   const endEl = el('div', 'scene', world);
@@ -308,12 +684,15 @@ window.renderAt = async function(t) {
   o1.style.transform = `translate(${W*0.15 + Math.sin(t*0.5)*140}px, ${-100 + Math.cos(t*0.4)*80}px)`;
   o2.style.transform = `translate(${W*0.58 + Math.cos(t*0.45)*120}px, ${H*0.42 + Math.sin(t*0.35)*100}px)`;
 
-  const pill = document.getElementById('pill'), hud = document.getElementById('hud'), topbar = document.getElementById('topbar'), wm = document.getElementById('wm'), curtain = document.getElementById('curtain');
-  const tBodyEnd = TIMELINE[TIMELINE.length - 2].t0;
+  const pill = document.getElementById('pill'), hud = document.getElementById('hud'), topbar = document.getElementById('topbar');
+  const wm = document.getElementById('wm'), curtain = document.getElementById('curtain'), wfHeader = document.getElementById('wfHeader');
+  const endScene = TIMELINE[TIMELINE.length - 1];
+  const tBodyEnd = STYLE === 'clean-workflow' ? endScene.t0 : TIMELINE[TIMELINE.length - 2].t0;
+
   if (STYLE === 'kinetic-editorial') topbar.style.display = t < tBodyEnd ? 'flex' : 'none';
   if (STYLE === 'dark-cinema') wm.style.opacity = t < tBodyEnd ? 0.88 : clamp(1 - (t - tBodyEnd) / 0.3);
+  if (STYLE === 'clean-workflow') wfHeader.style.display = 'none';
 
-  // Curtain wipe for editorial hook->slide0
   if (STYLE === 'kinetic-editorial' && TIMELINE.length > 1) {
     const ws = TIMELINE[0].t1 - 0.16, wd = 0.32;
     curtain.style.transform = (t >= ws && t <= ws + wd) ? `translateX(${(1 - 2 * eio((t - ws) / wd)) * 100}%)` : 'translateX(100%)';
@@ -329,8 +708,20 @@ window.renderAt = async function(t) {
     if (s.lbl && STYLE === 'kinetic-editorial') document.getElementById('tbSec').textContent = s.lbl;
 
     if (s.kind === 'hook') {
-      if (STYLE === 'pastel-island') activeCap = { cap: s.cap, a: fin * (1 - fout) };
-      if (STYLE === 'kinetic-editorial') {
+      if (s.mode === 'typewriter') {
+        const box = document.getElementById('twBox');
+        const typed = document.getElementById('twTyped');
+        const caret = document.getElementById('twCaret');
+        const chars = Array.from(s.twText || '');
+        const typeProg = clamp((u - 0.30) / Math.max(0.4, D * 0.58));
+        const shown = Math.floor(typeProg * chars.length);
+        typed.textContent = chars.slice(0, shown).join('');
+        caret.style.opacity = Math.floor(t * 3.2) % 2 === 0 ? '1' : '0.15';
+        const fadeIn = eo5(prog(u, 0, 0.35));
+        const fadeOut = eo(prog(t, s.t1 - 0.28, 0.28));
+        box.style.opacity = (fadeIn * (1 - fadeOut)).toFixed(3);
+        box.style.transform = `scale(${lerp(0.96, 1.0, fadeIn) * lerp(1.0, 1.04, fadeOut)})`;
+      } else if (STYLE === 'kinetic-editorial') {
         document.getElementById('hkBig').style.transform = `translateY(${(1-fin)*45}px)`;
         document.getElementById('hkBig').style.opacity = fin;
         s.el.querySelectorAll('.hstk').forEach((st, i) => {
@@ -339,6 +730,7 @@ window.renderAt = async function(t) {
           st.style.opacity = clamp(sk * 4);
         });
       } else {
+        if (STYLE === 'pastel-island') activeCap = { cap: s.cap, a: fin * (1 - fout) };
         const col = eo5(prog(t, s.t1 - 0.35, 0.35));
         const hc = document.getElementById('hkCenter');
         hc.style.transform = `scale(${lerp(0.92, 1.05, u/D) * lerp(1, 0.2, col)})`;
@@ -354,26 +746,92 @@ window.renderAt = async function(t) {
         });
       }
     } else if (s.kind === 'slide') {
-      activeCap = { idx: s.idxLbl, cap: s.cap, p: clamp(u / D), a: fin * (1 - fout) };
-      if (STYLE === 'kinetic-editorial') {
-        const pc = s.el.querySelector('.p-copy'), ps = s.el.querySelector('.p-shot');
-        pc.style.transform = `translateY(${(1-fin)*65}px)`; pc.style.opacity = fin;
-        const k2 = eo5(prog(u, 0.08, 0.42));
-        ps.style.transform = `translateY(${(1-k2)*85}px)`; ps.style.opacity = k2;
-        const img = ps.querySelector('img');
-        if (img) img.style.transform = `scale(${lerp(1.02, 1.18, eio(u/D))}) translate(${lerp(2,-3,eio(u/D))}%, ${lerp(1,-2,eio(u/D))}%)`;
+      const dir = s.idx % 2 === 0 ? 1 : -1;
+      if (STYLE === 'clean-workflow') {
+        // Overview -> Zoom-In -> Detail (with Top Stepper + Auto-Fade Callout) -> Zoom-Out
+        const ovDur = Math.min(1.05, D * 0.24);
+        const zoomDur = Math.min(0.45, D * 0.10);
+        const outDur = Math.min(0.40, D * 0.09);
+        const dtStart = ovDur;
+        const dtEnd = D - outDur;
+        const ovLayer = s.el.querySelector('.wf-ov-layer');
+        const dtLayer = s.el.querySelector('.wf-dt-layer');
+        const callout = s.el.querySelector('.wf-callout');
+
+        // Header & active stepper
+        wfHeader.style.display = 'flex';
+        document.querySelectorAll('#wfStepper .wf-step-item').forEach((node, si) => {
+          node.classList.toggle('active', si === s.idx);
+        });
+        const showStepper = u >= dtStart - zoomDur * 0.5 && u <= dtEnd + outDur * 0.4;
+        document.getElementById('wfStepper').style.opacity = showStepper ? '1' : '0';
+
+        if (u < dtStart) {
+          // Overview card wall -> zoom into active card
+          const z = eo5(prog(u, dtStart - zoomDur, zoomDur));
+          const cardIdx = s.idx, totalCards = Math.max(1, (CFG.video?.slides || []).length);
+          const originX = ((cardIdx + 0.5) / totalCards) * 100;
+          ovLayer.style.display = 'block';
+          ovLayer.style.transformOrigin = `${originX}% 55%`;
+          ovLayer.style.transform = `scale(${lerp(1.0, 1.38, z).toFixed(4)})`;
+          ovLayer.style.opacity = (1 - z).toFixed(3);
+
+          dtLayer.style.display = z > 0.02 ? 'block' : 'none';
+          dtLayer.style.transform = `scale(${lerp(0.84, 1.0, z).toFixed(4)})`;
+          dtLayer.style.opacity = z.toFixed(3);
+        } else if (u <= dtEnd) {
+          ovLayer.style.display = 'none';
+          dtLayer.style.display = 'block';
+          dtLayer.style.transform = 'scale(1)';
+          dtLayer.style.opacity = '1';
+        } else {
+          // Gentle zoom-out back to overview
+          const zo = eio(prog(u, dtEnd, outDur));
+          ovLayer.style.display = 'block';
+          ovLayer.style.transformOrigin = '50% 55%';
+          ovLayer.style.transform = `scale(${lerp(1.22, 1.0, zo).toFixed(4)})`;
+          ovLayer.style.opacity = zo.toFixed(3);
+
+          dtLayer.style.display = 'block';
+          dtLayer.style.transform = `scale(${lerp(1.0, 0.88, zo).toFixed(4)})`;
+          dtLayer.style.opacity = (1 - zo).toFixed(3);
+        }
+
+        // Auto-fade lower-left callout (visible in first ~46% of detail phase, then fades out cleanly)
+        const du = Math.max(0, u - dtStart);
+        const dDur = Math.max(0.5, dtEnd - dtStart);
+        const coHold = Math.min(2.8, dDur * 0.48);
+        const coIn = eo5(prog(du, 0.08, 0.32));
+        const coOut = eo(prog(du, coHold, 0.42));
+        callout.style.opacity = (coIn * (1 - coOut)).toFixed(3);
+        callout.style.transform = `translateY(${lerp(18, 0, coIn) + lerp(0, 10, coOut)}px)`;
+
+        if (s.sl.type === 'terminal') {
+          const lines = s.sl.lines || [];
+          const shown = Math.min(lines.length, Math.floor((du / (dDur * 0.85)) * lines.length) + 1);
+          s.el.querySelector('.term-pre').innerHTML = lines.slice(0, shown).join('\n');
+        } else {
+          applyMediaMotion(dtLayer, s.sl, du, dDur, dir);
+        }
       } else {
-        const dir = s.idx % 2 === 0 ? 1 : -1;
-        const win = s.el.querySelector('.pwin');
-        win.style.transform = `translate(${(1-fin)*dir*160 - fout*dir*140}px, ${(1-fin)*26}px) rotateX(${lerp(4,-1,eio(u/D))}deg) rotateY(${lerp(dir*-8,dir*4,eio(u/D))}deg) scale(${lerp(0.92,1.0,fin)})`;
-        win.style.opacity = fin * (1 - fout);
-        const img = win.querySelector('img');
-        if (img) img.style.transform = `scale(${lerp(1.02, 1.22, eio(u/D))}) translate(${lerp(3*dir, -4*dir, eio(u/D))}%, ${lerp(2, -2, eio(u/D))}%)`;
-      }
-      if (s.sl.type === 'terminal') {
-        const lines = s.sl.lines || [];
-        const shown = Math.min(lines.length, Math.floor((u / (D * 0.84)) * lines.length) + 1);
-        s.el.querySelector('.term-pre').innerHTML = lines.slice(0, shown).join('\n');
+        activeCap = { idx: s.idxLbl, cap: s.cap, p: clamp(u / D), a: fin * (1 - fout) };
+        if (STYLE === 'kinetic-editorial') {
+          const pc = s.el.querySelector('.p-copy'), ps = s.el.querySelector('.p-shot');
+          pc.style.transform = `translateY(${(1-fin)*65}px)`; pc.style.opacity = fin;
+          const k2 = eo5(prog(u, 0.08, 0.42));
+          ps.style.transform = `translateY(${(1-k2)*85}px)`; ps.style.opacity = k2;
+          if (s.sl.type !== 'terminal') applyMediaMotion(ps, s.sl, u, D, dir);
+        } else {
+          const win = s.el.querySelector('.pwin');
+          win.style.transform = `translate(${(1-fin)*dir*160 - fout*dir*140}px, ${(1-fin)*26}px) rotateX(${lerp(4,-1,eio(u/D))}deg) rotateY(${lerp(dir*-8,dir*4,eio(u/D))}deg) scale(${lerp(0.92,1.0,fin)})`;
+          win.style.opacity = fin * (1 - fout);
+          if (s.sl.type !== 'terminal') applyMediaMotion(win, s.sl, u, D, dir);
+        }
+        if (s.sl.type === 'terminal') {
+          const lines = s.sl.lines || [];
+          const shown = Math.min(lines.length, Math.floor((u / (D * 0.84)) * lines.length) + 1);
+          s.el.querySelector('.term-pre').innerHTML = lines.slice(0, shown).join('\n');
+        }
       }
     } else if (s.kind === 'finale') {
       if (STYLE === 'kinetic-editorial') {
@@ -397,7 +855,7 @@ window.renderAt = async function(t) {
     }
   }
 
-  // Update caption HUD/Pill
+  // Update caption HUD/Pill (auto-fade HUD in dark-cinema if slide requests it or keep clean)
   pill.style.display = 'none'; hud.style.display = 'none';
   if (activeCap && activeCap.cap) {
     if (STYLE === 'pastel-island') {
@@ -413,6 +871,12 @@ window.renderAt = async function(t) {
       hud.style.opacity = activeCap.a;
       hud.style.transform = `translateY(${(1 - activeCap.a) * 16}px)`;
     }
+  }
+
+  // Wait for any newly swapped clip frame image to finish decoding
+  const pendingImgs = [...document.images].filter(i => i.src && !i.complete);
+  if (pendingImgs.length) {
+    await Promise.all(pendingImgs.map(i => i.decode().catch(() => {})));
   }
   return true;
 };

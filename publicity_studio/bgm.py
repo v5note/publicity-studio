@@ -496,7 +496,171 @@ def build_upbeat(out_path: Path):
     master_and_save(mix, Path(out_path))
 
 
+# ========================================================================
+# TRACK 3: Clean Tech Groove / Modern Funk (for Clean Workflow)
+# Key: E minor / G major (Em9 -> Cmaj9 -> Am9 -> Bm7)
+# ========================================================================
+def build_groove(out_path: Path):
+    mel = np.zeros((N, 2))
+    drums = np.zeros((N, 2))
+    kick_times = []
+
+    chords = [
+        ([52, 55, 59, 62, 66], 40),  # Em9
+        ([48, 52, 55, 59, 62], 36),  # Cmaj9
+        ([57, 60, 64, 67, 71], 45),  # Am9
+        ([59, 62, 64, 66, 71], 47),  # Bm7 / B7sus4
+    ]
+
+    # Minimal airy intro (0..3.43s leaves space for crisp typewriter SFX)
+    pl, pr = synth_pad_chord([52, 59, 66], B0 + BAR, gain=0.10, bright=1500)
+    add_stereo(mel, 0.0, pl, pr)
+    add_stereo(drums, B0 + BAR - BEAT, synth_hat(gain=0.10))
+    add_stereo(drums, B0 + BAR - BEAT * 0.5, synth_snare(gain=0.32, clap=True))
+
+    # Main crisp tech-funk groove (bars 1..7 up to 20.6s)
+    t_groove_end = 20.60
+    for b_idx in range(1, 9):
+        t_bar = B0 + b_idx * BAR
+        if t_bar >= t_groove_end - 0.05:
+            break
+        chord, bass_m = chords[(b_idx - 1) % len(chords)]
+
+        for off, d_hit, gn in [(0.0, 0.65, 0.21), (1.75, 0.55, 0.19), (2.5, 0.75, 0.17)]:
+            th = t_bar + off * BEAT
+            if th >= t_groove_end - 0.05:
+                break
+            rl, rr = synth_rhodes_chord(chord, min(d_hit * BEAT, t_groove_end - th + 0.08), gain=gn)
+            add_stereo(mel, th, rl, rr)
+
+        bass_pat = [
+            (0.0, 0, 0.42), (0.75, 0, 0.28), (1.5, 7, 0.34),
+            (2.0, 12, 0.36), (2.75, 10, 0.30), (3.5, 7, 0.32),
+        ]
+        for off, semi, bd in bass_pat:
+            tb = t_bar + off * BEAT
+            if tb >= t_groove_end - 0.04:
+                break
+            add_stereo(mel, tb, synth_bass(bass_m + semi, bd * BEAT, gain=0.44, funky=True))
+
+        for off in [0.0, 0.75, 2.0, 2.5]:
+            tk = t_bar + off * BEAT
+            if tk < t_groove_end - 0.04:
+                g = 0.84 if off in (0.0, 2.0) else 0.56
+                add_stereo(drums, tk, synth_kick(punch=158, base=49, dur=0.20, gain=g))
+                if off in (0.0, 2.0):
+                    kick_times.append(tk)
+        for off in [1.0, 3.0]:
+            ts = t_bar + off * BEAT
+            if ts < t_groove_end - 0.04:
+                add_stereo(drums, ts, synth_snare(dur=0.18, gain=0.42, clap=False))
+                add_stereo(drums, ts + 0.003, synth_snare(dur=0.16, gain=0.26, clap=True))
+        for step in range(16):
+            th = t_bar + step * (BEAT / 4.0)
+            if th < t_groove_end - 0.04:
+                if step % 4 == 2:
+                    add_stereo(drums, th, synth_hat(gain=0.14, open_hat=(step == 14)))
+                elif step % 2 == 0:
+                    add_stereo(drums, th, synth_hat(gain=0.08))
+                else:
+                    add_stereo(drums, th, synth_hat(gain=0.045))
+
+    rl, rr = synth_rhodes_chord([52, 59, 62, 66, 71], 3.2, gain=0.25)
+    add_stereo(mel, 20.6, rl, rr)
+    add_stereo(drums, 20.6, synth_kick(punch=140, base=48, dur=0.22, gain=0.72))
+    for i, nm in enumerate([71, 74, 78, 83]):
+        pk = synth_pluck(nm, dur=1.2, gain=0.13, bright=4400)
+        add_stereo(mel, 20.65 + i * 0.14, pk * 0.55, pk * 0.45)
+
+    mel = ping_pong_delay(mel, BEAT * 0.5, feedback=0.20, wet=0.14)
+    mel = apply_sidechain(mel, kick_times, depth=0.30)
+    mix = stereo_reverb(mel, decay=0.95, wet=0.16) + stereo_reverb(drums, decay=0.42, wet=0.06)
+    master_and_save(mix, Path(out_path))
+
+
+# ========================================================================
+# Micro UI Sound Effects (Typewriter Keystrokes, Click Pop, Soft Whoosh)
+# ========================================================================
+def synth_keystroke(seed=1, gain=0.24):
+    """Crisp mechanical keyboard keystroke click."""
+    rng = np.random.default_rng(seed)
+    n = int(SR * 0.038)
+    t = np.arange(n) / SR
+    click = bp_filter(rng.standard_normal(n) * np.exp(-t * 170.0), 1600, 7500)
+    thock = np.sin(2 * np.pi * (340 + (seed % 5) * 28) * t) * np.exp(-t * 140.0) * 0.45
+    return (click * 0.9 + thock) * gain
+
+
+def synth_click_pop(gain=0.30):
+    """Clean UI mouse click pop."""
+    n = int(SR * 0.055)
+    t = np.arange(n) / SR
+    f = 920.0 * np.exp(-t * 55.0) + 220.0
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t * 75.0) * gain
+
+
+def synth_whoosh(dur=0.30, gain=0.16):
+    """Subtle airy transition whoosh."""
+    rng = np.random.default_rng(512)
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    env = np.sin(np.pi * t / dur) ** 1.8
+    sig = bp_filter(rng.standard_normal(n) * env, 350, 3200)
+    return sig * gain
+
+
+def overlay_sfx(base_wav: Path, out_wav: Path, events: list[dict], duration: float) -> Path:
+    """Mix synthesized UI micro-SFX events onto an existing stereo 48kHz PCM WAV."""
+    if not events:
+        return base_wav
+    total_n = int(round(duration * SR))
+    sfx = np.zeros((total_n, 2), dtype=np.float64)
+
+    def _add(t_sec, sig, pan=0.5):
+        i0 = int(round(t_sec * SR))
+        if i0 < 0 or i0 >= total_n:
+            return
+        end = min(total_n, i0 + len(sig))
+        ln = end - i0
+        if ln > 0:
+            sfx[i0:end, 0] += sig[:ln] * (1.0 - pan * 0.3)
+            sfx[i0:end, 1] += sig[:ln] * (0.7 + pan * 0.3)
+
+    for idx, ev in enumerate(events):
+        kind = ev.get("kind")
+        t_s = float(ev.get("t", 0.0))
+        if kind == "key":
+            _add(t_s, synth_keystroke(seed=100 + idx, gain=float(ev.get("gain", 0.22))), pan=0.45 + (idx % 3) * 0.05)
+        elif kind == "click":
+            _add(t_s, synth_click_pop(gain=float(ev.get("gain", 0.30))), pan=0.5)
+        elif kind == "whoosh":
+            _add(t_s, synth_whoosh(dur=float(ev.get("dur", 0.28)), gain=float(ev.get("gain", 0.14))), pan=0.5)
+
+    sfx_tmp = out_wav.parent / (out_wav.stem + "_sfx.wav")
+    try:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
+             "-c:a", "pcm_s16le", str(sfx_tmp)],
+            input=np.clip(sfx, -0.95, 0.95).astype(np.float32).tobytes(),
+            check=True,
+        )
+        subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-y",
+                "-i", str(base_wav), "-i", str(sfx_tmp),
+                "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:normalize=0[aout]",
+                "-map", "[aout]", "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+            ],
+            check=True,
+        )
+    finally:
+        sfx_tmp.unlink(missing_ok=True)
+    return out_wav
+
+
 if __name__ == "__main__":
     out_dir = Path.cwd()
     build_synthwave(out_dir / "bgm_synthwave.wav")
     build_upbeat(out_dir / "bgm_upbeat.wav")
+    build_groove(out_dir / "bgm_groove.wav")

@@ -148,7 +148,7 @@ Because `SKILL.md` registers bilingual trigger keywords (`publicity video`, `pro
 5. **Zero-screenshot CLI / SDK project**
    > "This is a CLI tool with no GUI screenshots. Use terminal slides to showcase the install & core commands in a 24s `kinetic-editorial` promo video."
 6. **Covers only**
-   > "Generate high-CTR 4:3 landscape (1200×900) and 3:4 portrait (900×1200) covers for this project based on `README.md` and `images/`."
+   > "Generate high-CTR 4:3 landscape (1440×1080) and 3:4 portrait (1080×1440) Douyin/Xiaohongshu covers for this project based on `README.md` and `images/`."
 
 > **Built-in Quality Gate**: When invoked via Agent, the skill automatically renders **covers + 5 keyframe preview stills first**, inspects them visually for text overflow or broken images, and only starts full 30fps MP4 rendering once the layout looks clean.
 
@@ -161,8 +161,8 @@ publicity-studio check
 # 2. Scaffold a starter JSON config
 publicity-studio init my-product.json
 
-# 3. Render 4:3 & 3:4 covers
-publicity-studio cover --config my-product.json --out ./dist --mode both
+# 3. Render 4:3 & 3:4 HD covers (styles: xhs-viral | xhs-clean | dark-impact | editorial-bold | all)
+publicity-studio cover --config my-product.json --out ./dist --mode both --style xhs-viral
 
 # 4. Preview 5 keyframe stills before full video render
 publicity-studio video --config my-product.json --style dark-cinema \
@@ -200,13 +200,14 @@ You can give as little as a repository folder — the agent will read your docs 
 
 ## 5. What Videos & Covers You Get
 
-### 3 Visual Styles
+### 4 Visual Styles
 
 | Style (`--style`) | Visual Language | Default BGM | Best For |
 |---|---|---|---|
 | **`pastel-island`** | Soft pastel gradient canvas + Dynamic Island animated pill captions + rounded glass UI cards | `upbeat` | Productivity tools, desktop apps, indie products |
 | **`dark-cinema`** | Deep dark ambient glow + 3D perspective stage + Apple/keynote launch film aesthetic | `synthwave` | AI products, dev tools, cloud/infra, open-source flagship releases |
 | **`kinetic-editorial`** | Warm archival paper grid + Swiss bold-color Bento cards + punchy magazine typography | `upbeat` | Design tools, SaaS, creative apps, modern tech brands |
+| **`clean-workflow`** | Studio-white canvas + typewriter reveal + overview-to-detail zoom cards + top Stepper + auto-fade callouts + focus zoom / cursor / UI SFX | `groove` | AI agents, B2B SaaS, workflow & developer platform demos |
 
 ### Beat-Synced Storyboard Timeline
 
@@ -221,16 +222,17 @@ All styles lock to an exact **105-BPM beat grid** (automatically scaled when `du
 
 - **Video**: MP4 (`libx264`, CRF 16, `yuv420p`, BT.709 color profile, `+faststart`), **30 fps**, `1920×1080` (16:9 landscape) or `1080×1920` (9:16 portrait)
 - **Audio**: AAC **48 kHz stereo**, 192 kbps, mastered to **-14 LUFS** commercial loudness (original royalty-free `synthwave` in F#m or `upbeat` in C major, or your custom track)
-- **Covers**: Crisp PNGs ready for Douyin, Bilibili, Xiaohongshu, and YouTube:
-  - Landscape 4:3: `1200×900`
-  - Portrait 3:4: `900×1200`
+- **Covers**: Crisp HD PNGs compliant with Douyin & Xiaohongshu guidelines (3:4–4:3 aspect ratios, zero black bars, non-overlapping safe-zone layout, 4 styles: `xhs-viral`, `xhs-clean`, `dark-impact`, `editorial-bold`):
+  - Landscape 4:3: `1440×1080`
+  - Portrait 3:4: `1080×1440`
+  - Square 1:1 (optional `--mode square`): `1080×1080`
 
 Example output directory after running `all`:
 
 ```text
 dist/
-├── my-app-cover-landscape.png                  # 1200×900 (4:3)
-├── my-app-cover-portrait.png                   # 900×1200 (3:4)
+├── my-app-cover-landscape.png                  # 1440×1080 (4:3)
+├── my-app-cover-portrait.png                   # 1080×1440 (3:4)
 ├── my-app-24s-dark-cinema-landscape-synthwave.mp4   # 1920×1080, 24s, 30fps
 └── my-app-24s-dark-cinema-portrait-synthwave.mp4    # 1080×1920, 24s, 30fps
 ```

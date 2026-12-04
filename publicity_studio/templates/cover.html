@@ -6,165 +6,743 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #000; overflow: hidden; }
-  body { font-family: "PingFang SC", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, "SF Pro Display", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================
+     Canvas Base & Aspect Modes (Douyin & XHS 3:4 / 4:3 / 1:1)
+     ========================================================= */
   #canvas {
     position: relative;
     overflow: hidden;
-    background: var(--bg-grad, linear-gradient(135deg, #f8ddd1 0%, #f1e2ec 38%, #e1d6f5 72%, #d1e2fa 100%));
+    display: flex;
+    flex-direction: column;
   }
-  .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
-  .orb1 { width: 62%; height: 62%; left: -16%; top: -18%; background: radial-gradient(circle, var(--orb1, rgba(255, 184, 138, 0.75)), transparent 70%); }
-  .orb2 { width: 68%; height: 68%; right: -18%; bottom: -20%; background: radial-gradient(circle, var(--orb2, rgba(164, 146, 245, 0.65)), transparent 70%); }
-  .orb3 { width: 52%; height: 52%; left: 32%; bottom: -16%; background: radial-gradient(circle, var(--orb3, rgba(132, 204, 248, 0.55)), transparent 70%); }
-  .grid-tex {
-    position: absolute; inset: 0;
-    background-image: radial-gradient(rgba(30, 22, 48, 0.06) 1.2px, transparent 1.2px);
-    background-size: 26px 26px;
-    mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.12) 100%);
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.12) 100%);
-  }
+  #canvas.portrait  { width: 1080px; height: 1440px; padding: 54px 56px 56px; gap: 22px; }
+  #canvas.landscape { width: 1440px; height: 1080px; padding: 48px 56px 48px; gap: 20px; }
+  #canvas.square    { width: 1080px; height: 1080px; padding: 44px 50px 46px; gap: 18px; }
 
-  .brand-row { display: flex; align-items: center; gap: 14px; }
+  .bg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(85px); pointer-events: none; }
+  .tex { position: absolute; inset: 0; pointer-events: none; }
+
+  .top-bar, .main-body, .footer-bar { position: relative; z-index: 2; }
+
+  /* =========================================================
+     Top Brand Bar
+     ========================================================= */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex: none;
+  }
+  .brand-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .logo-box {
-    background: #ffffff; border-radius: 24%;
+    width: 56px; height: 56px; border-radius: 15px;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 12px 28px rgba(45, 25, 65, 0.16), 0 0 0 1px rgba(0,0,0,0.06);
     flex: none; overflow: hidden;
   }
-  .logo-box img { width: 82%; height: 82%; object-fit: contain; }
-  .brand-name { font-weight: 800; color: #16121f; letter-spacing: -0.02em; }
-  .brand-cn { font-weight: 700; color: #4a4259; margin-left: 6px; }
-  .badge-dark {
-    background: #14121a; color: #fff; font-weight: 700; border-radius: 999px;
+  .logo-box img { width: 80%; height: 80%; object-fit: contain; }
+  .brand-text { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .brand-name { font-size: 32px; font-weight: 900; letter-spacing: -0.02em; }
+  .brand-cn { font-size: 22px; font-weight: 700; opacity: 0.78; }
+
+  .badge-pill {
+    font-size: 21px; font-weight: 800; padding: 9px 20px;
+    border-radius: 999px; display: inline-flex; align-items: center; gap: 9px;
+    white-space: nowrap; flex: none; letter-spacing: 0.02em;
+  }
+  .badge-pill .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* =========================================================
+     Main Body — 3 Official Douyin Title Layouts (top / left / bottom)
+     ========================================================= */
+  .main-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 24px;
+  }
+
+  /* Layout: TOP (标题在上，主体在下 — 默认用于 3:4 竖版 & 1:1) */
+  #canvas.layout-top .main-body {
+    flex-direction: column;
+  }
+  #canvas.layout-top .copy-col {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #canvas.layout-top .stage-wrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Layout: BOTTOM (主体在上，标题在下 — 符合抖音底部标题规范，预留底部安全区) */
+  #canvas.layout-bottom .main-body {
+    flex-direction: column-reverse;
+  }
+  #canvas.layout-bottom .copy-col {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  #canvas.layout-bottom .stage-wrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Layout: LEFT (左文右图 — 默认用于 4:3 横版，大字+完整主图双高占比) */
+  #canvas.layout-left .main-body {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 32px;
+  }
+  #canvas.layout-left .copy-col {
+    flex: 0 0 43%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  #canvas.layout-left .stage-wrap {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+  #canvas.layout-left .stage-wrap.has-sub .shot-card.sub {
+    flex: 0 0 38%;
+  }
+  #canvas.portrait.layout-left .copy-col {
+    flex: 0 0 46%;
+  }
+
+  /* =========================================================
+     Headline & Concise Copy Block
+     ========================================================= */
+  .hero-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 14px;
+  }
+
+  .kicker {
     display: inline-flex; align-items: center; gap: 8px;
-    box-shadow: 0 12px 26px rgba(20, 14, 34, 0.22); letter-spacing: 0.02em;
+    font-size: 21px; font-weight: 800; letter-spacing: 0.04em;
+    padding: 6px 16px; border-radius: 10px;
+    width: fit-content;
   }
-  .badge-dark .dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
 
-  .title { font-weight: 900; color: #14101d; letter-spacing: -0.02em; line-height: 1.12; }
+  .title {
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    word-break: keep-all;
+  }
+  #canvas.portrait  .title { font-size: 86px; }
+  #canvas.landscape .title { font-size: 76px; }
+  #canvas.square    .title { font-size: 70px; }
+  #canvas.landscape.layout-left .title { font-size: 68px; line-height: 1.18; }
+  #canvas.portrait.layout-left  .title { font-size: 60px; line-height: 1.18; }
+  #canvas.square.layout-left    .title { font-size: 56px; line-height: 1.18; }
+
   .title .hl {
-    position: relative; display: inline-block; color: #ffffff;
-    background: linear-gradient(135deg, #16121f 0%, #2c243d 100%);
-    border-radius: 18px; padding: 2px 18px 6px;
-    box-shadow: 0 14px 32px rgba(24, 16, 42, 0.25);
+    display: inline-block;
+    padding: 2px 18px 6px;
+    border-radius: 16px;
+    line-height: 1.1;
+    vertical-align: baseline;
   }
-  .subtitle { color: #3d354d; font-weight: 600; line-height: 1.4; }
-  .tags { display: flex; flex-wrap: wrap; gap: 10px; }
-  .tag-pill {
-    background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(30, 20, 50, 0.1);
-    color: #1f192b; font-weight: 700; border-radius: 999px;
-    backdrop-filter: blur(12px); box-shadow: 0 8px 20px rgba(60, 40, 90, 0.08);
-    display: inline-flex; align-items: center; gap: 7px;
-  }
-  .tag-pill .ic-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-  .shot-wrap {
-    position: absolute; border-radius: 20px; overflow: hidden; background: #fff;
-    box-shadow: 0 36px 80px rgba(48, 28, 72, 0.28), 0 12px 28px rgba(30, 18, 48, 0.16), 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+  .subtitle {
+    font-weight: 600;
+    line-height: 1.42;
   }
-  .shot-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .shot-secondary {
-    position: absolute; border-radius: 16px; overflow: hidden; background: #141a16;
-    box-shadow: 0 28px 64px rgba(25, 16, 40, 0.34), 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+  #canvas.portrait  .subtitle { font-size: 27px; }
+  #canvas.landscape .subtitle { font-size: 25px; }
+  #canvas.square    .subtitle { font-size: 23px; }
+  #canvas.layout-left .subtitle { font-size: 24px; }
+
+  /* =========================================================
+     Tags / Checklist Row
+     ========================================================= */
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: none;
   }
-  .shot-secondary img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .float-chip {
-    position: absolute; background: #14121a; color: #fff; font-weight: 700; border-radius: 999px;
-    display: flex; align-items: center; gap: 10px;
-    box-shadow: 0 18px 40px rgba(20, 12, 34, 0.32), inset 0 0 0 1px rgba(255,255,255,0.12);
+  .tag-pill {
+    font-size: 21px; font-weight: 800; padding: 8px 16px;
+    border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;
     white-space: nowrap;
   }
-  .float-chip k { color: #ffb24a; font-style: normal; }
+  #canvas.layout-left .tag-pill { font-size: 20px; padding: 8px 15px; }
+  #canvas.square .tag-pill { font-size: 19px; padding: 7px 14px; }
+  .tag-pill .ic-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; color: #fff; flex: none;
+  }
+  .tag-pill .ic-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 
-  /* 4:3 Landscape (1200x900) */
-  .landscape { width: 1200px; height: 900px; }
-  .landscape .content { position: relative; z-index: 3; padding: 52px 56px 0; }
-  .landscape .top-bar { display: flex; align-items: center; justify-content: space-between; }
-  .landscape .logo-box { width: 64px; height: 64px; }
-  .landscape .brand-name { font-size: 38px; }
-  .landscape .brand-cn { font-size: 26px; }
-  .landscape .badge-dark { font-size: 22px; padding: 10px 22px; }
-  .landscape .title { font-size: 76px; margin-top: 26px; }
-  .landscape .title .hl { padding: 0 18px 6px; border-radius: 16px; }
-  .landscape .subtitle { font-size: 28px; margin-top: 16px; }
-  .landscape .tags { margin-top: 22px; }
-  .landscape .tag-pill { font-size: 21px; padding: 9px 18px; }
-  .landscape .shot-main { left: 48px; bottom: -34px; width: 830px; height: 470px; transform: rotate(-1.5deg); z-index: 2; }
-  .landscape .shot-main img { object-position: 52% 16%; }
-  .landscape .shot-sub { right: -36px; bottom: 14px; width: 475px; height: 295px; transform: rotate(3.2deg); z-index: 3; }
-  .landscape .shot-sub img { object-position: 45% 22%; }
-  .landscape .float-chip { right: 48px; bottom: 326px; font-size: 24px; padding: 13px 24px; z-index: 5; }
+  /* =========================================================
+     Visual Showcase Stage (Complete, Uncropped, Zero Overlap)
+     ========================================================= */
+  .stage-wrap {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+  }
 
-  /* 3:4 Portrait (900x1200) */
-  .portrait { width: 900px; height: 1200px; }
-  .portrait .content { position: relative; z-index: 3; padding: 58px 50px 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .portrait .top-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; }
-  .portrait .logo-box { width: 66px; height: 66px; }
-  .portrait .brand-name { font-size: 38px; }
-  .portrait .brand-cn { font-size: 26px; }
-  .portrait .badge-dark { font-size: 21px; padding: 10px 20px; }
-  .portrait .title { font-size: 82px; margin-top: 38px; line-height: 1.15; }
-  .portrait .title .hl { padding: 2px 20px 8px; border-radius: 18px; }
-  .portrait .subtitle { font-size: 29px; margin-top: 20px; }
-  .portrait .tags { margin-top: 26px; justify-content: center; }
-  .portrait .tag-pill { font-size: 22px; padding: 10px 20px; }
-  .portrait .shot-main { left: 34px; bottom: 72px; width: 832px; height: 486px; transform: rotate(-1.6deg); z-index: 2; }
-  .portrait .shot-main img { object-position: 50% 15%; }
-  .portrait .shot-sub { right: -28px; bottom: -18px; width: 470px; height: 270px; transform: rotate(3.5deg); z-index: 3; }
-  .portrait .shot-sub img { object-position: 45% 22%; }
-  .portrait .float-chip { left: 50%; bottom: 526px; transform: translateX(-50%); font-size: 25px; padding: 13px 26px; z-index: 5; }
+  .shot-card {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .shot-card.sub {
+    flex: 0 0 38%;
+  }
+  #canvas.frameless .win-bar {
+    display: none;
+  }
+
+  .win-bar {
+    height: 36px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+  }
+  .win-dots { display: flex; align-items: center; gap: 7px; }
+  .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .win-dots .d1 { background: #ff5f57; }
+  .win-dots .d2 { background: #febc2e; }
+  .win-dots .d3 { background: #28c840; }
+  .win-title { font-size: 13px; font-weight: 700; opacity: 0.65; letter-spacing: 0.02em; }
+
+  .shot-body {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .shot-body img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 8%;
+    display: block;
+  }
+
+  /* Auto Fallback Preview Card when mainShot is empty */
+  .fallback-term {
+    width: 100%;
+    height: 100%;
+    padding: 28px 32px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 21px;
+    line-height: 1.72;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  #canvas.layout-left .fallback-term { font-size: 20px; padding: 28px; }
+  .fallback-term .term-line { white-space: pre-wrap; word-break: break-word; }
+  .fallback-term .g { color: #34d399; font-weight: 700; }
+  .fallback-term .c { color: #38bdf8; font-weight: 700; }
+  .fallback-term .y { color: #fbbf24; font-weight: 700; }
+  .fallback-term .m { color: #94a3b8; }
+
+  /* =========================================================
+     Bottom Footer Strip (Safe Zone Compliant)
+     ========================================================= */
+  .footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex: none;
+    padding-top: 2px;
+  }
+  .chip-pill {
+    font-size: 22px; font-weight: 800; padding: 10px 22px;
+    border-radius: 999px; display: inline-flex; align-items: center; gap: 10px;
+    white-space: nowrap;
+  }
+  .chip-pill k { font-style: normal; }
+  .meta-url {
+    font-size: 20px; font-weight: 700; opacity: 0.72;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     STYLE 1: xhs-viral (小红书爆款大字报风)
+     ========================================================= */
+  .style-xhs-viral {
+    background: var(--bg-grad, linear-gradient(160deg, #fffdf5 0%, #fff6e0 55%, #ffeed4 100%));
+    color: #181411;
+  }
+  .style-xhs-viral .orb1 { width: 55%; height: 45%; right: -12%; top: -10%; background: radial-gradient(circle, rgba(255, 214, 70, 0.42), transparent 70%); }
+  .style-xhs-viral .orb2 { width: 50%; height: 45%; left: -12%; bottom: -10%; background: radial-gradient(circle, rgba(255, 138, 101, 0.25), transparent 70%); }
+  .style-xhs-viral .tex {
+    background-image: radial-gradient(rgba(24, 20, 17, 0.085) 1.3px, transparent 1.3px);
+    background-size: 24px 24px;
+    opacity: 0.65;
+  }
+  .style-xhs-viral .logo-box {
+    background: #ffffff;
+    border: 2.5px solid #181411;
+    box-shadow: 4px 4px 0 #181411;
+  }
+  .style-xhs-viral .brand-name { color: #181411; }
+  .style-xhs-viral .brand-cn { color: #574c41; }
+  .style-xhs-viral .badge-pill {
+    background: #ff3b30; color: #ffffff;
+    border: 2.5px solid #181411;
+    box-shadow: 4px 4px 0 #181411;
+  }
+  .style-xhs-viral .badge-pill .dot { background: #ffe438; }
+  .style-xhs-viral .kicker { background: #181411; color: #ffe438; border-radius: 10px; }
+  .style-xhs-viral .title { color: #181411; }
+  .style-xhs-viral .title .hl {
+    background: #ffe438; color: #181411;
+    border: 3.5px solid #181411;
+    box-shadow: 6px 6px 0 #181411;
+    border-radius: 16px;
+    padding: 0 20px 6px;
+    transform: rotate(-1deg);
+  }
+  .style-xhs-viral .subtitle { color: #443b33; }
+  .style-xhs-viral .tag-pill {
+    background: #ffffff; color: #181411;
+    border: 2.5px solid #181411;
+    box-shadow: 3.5px 3.5px 0 #181411;
+    border-radius: 14px;
+  }
+  .style-xhs-viral .shot-card {
+    background: #ffffff;
+    border: 3px solid #181411;
+    box-shadow: 8px 8px 0 #181411;
+  }
+  .style-xhs-viral .win-bar {
+    background: #f8f5ec;
+    border-bottom: 2px solid #181411;
+    color: #181411;
+  }
+  .style-xhs-viral .chip-pill {
+    background: #181411; color: #ffffff;
+    box-shadow: 4px 4px 0 rgba(255, 59, 48, 0.85);
+  }
+  .style-xhs-viral .chip-pill k { color: #ffe438; }
+  .style-xhs-viral .meta-url { color: #3a322b; }
+
+  /* =========================================================
+     STYLE 2: xhs-clean (清新治愈杂志风)
+     ========================================================= */
+  .style-xhs-clean {
+    background: var(--bg-grad, linear-gradient(142deg, #f8e5dc 0%, #f1e6f4 45%, #dfe9fb 100%));
+    color: #1a1523;
+  }
+  .style-xhs-clean .orb1 { width: 60%; height: 55%; left: -16%; top: -16%; background: radial-gradient(circle, rgba(255, 190, 152, 0.65), transparent 70%); }
+  .style-xhs-clean .orb2 { width: 64%; height: 58%; right: -16%; bottom: -18%; background: radial-gradient(circle, rgba(162, 148, 245, 0.55), transparent 70%); }
+  .style-xhs-clean .orb3 { width: 48%; height: 48%; left: 32%; bottom: -14%; background: radial-gradient(circle, rgba(132, 204, 248, 0.45), transparent 70%); }
+  .style-xhs-clean .tex {
+    background-image: radial-gradient(rgba(30, 22, 48, 0.055) 1.2px, transparent 1.2px);
+    background-size: 26px 26px;
+  }
+  .style-xhs-clean .logo-box {
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(45, 25, 65, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .style-xhs-clean .brand-name { color: #16121f; }
+  .style-xhs-clean .brand-cn { color: #4f4660; }
+  .style-xhs-clean .badge-pill {
+    background: #171421; color: #ffffff;
+    box-shadow: 0 10px 24px rgba(20, 14, 34, 0.2);
+  }
+  .style-xhs-clean .badge-pill .dot { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+  .style-xhs-clean .kicker {
+    background: rgba(255, 255, 255, 0.82); color: #4c3a78;
+    border: 1px solid rgba(76, 58, 120, 0.16);
+    border-radius: 999px;
+  }
+  .style-xhs-clean .title { color: #161121; }
+  .style-xhs-clean .title .hl {
+    background: linear-gradient(135deg, #1d172c 0%, #3d2e63 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(34, 22, 62, 0.24);
+    border-radius: 18px;
+  }
+  .style-xhs-clean .subtitle { color: #433a54; }
+  .style-xhs-clean .tag-pill {
+    background: rgba(255, 255, 255, 0.86); color: #1f192b;
+    border: 1.5px solid rgba(30, 20, 50, 0.09);
+    border-radius: 999px;
+    box-shadow: 0 8px 18px rgba(60, 40, 90, 0.07);
+  }
+  .style-xhs-clean .shot-card {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 28px 64px rgba(45, 28, 74, 0.2), 0 8px 20px rgba(30, 18, 48, 0.1), 0 0 0 1.5px rgba(255, 255, 255, 0.82);
+  }
+  .style-xhs-clean .win-bar {
+    background: #f7f6fb;
+    border-bottom: 1px solid rgba(30, 20, 50, 0.08);
+    color: #2d253d;
+  }
+  .style-xhs-clean .chip-pill {
+    background: #171421; color: #ffffff;
+    box-shadow: 0 12px 28px rgba(20, 14, 34, 0.24);
+  }
+  .style-xhs-clean .chip-pill k { color: #ffb24a; }
+  .style-xhs-clean .meta-url { color: #3c334f; }
+
+  /* =========================================================
+     STYLE 3: dark-impact (深色科技高反差吸睛风)
+     ========================================================= */
+  .style-dark-impact {
+    background: var(--bg-grad, linear-gradient(150deg, #070b14 0%, #0d1424 52%, #0a101d 100%));
+    color: #f8fafc;
+  }
+  .style-dark-impact .orb1 { width: 58%; height: 50%; left: -12%; top: -16%; background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%); }
+  .style-dark-impact .orb2 { width: 62%; height: 54%; right: -14%; bottom: -16%; background: radial-gradient(circle, rgba(52, 211, 153, 0.24), transparent 70%); }
+  .style-dark-impact .orb3 { width: 45%; height: 42%; left: 36%; top: 24%; background: radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%); }
+  .style-dark-impact .tex {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  .style-dark-impact .logo-box {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .style-dark-impact .brand-name { color: #ffffff; }
+  .style-dark-impact .brand-cn { color: #94a3b8; }
+  .style-dark-impact .badge-pill {
+    background: rgba(52, 211, 153, 0.14); color: #6ee7b7;
+    border: 1.5px solid rgba(52, 211, 153, 0.42);
+  }
+  .style-dark-impact .badge-pill .dot { background: #34d399; box-shadow: 0 0 12px #34d399; }
+  .style-dark-impact .kicker {
+    background: rgba(56, 189, 248, 0.15); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+  }
+  .style-dark-impact .title { color: #f8fafc; }
+  .style-dark-impact .title .hl {
+    background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+    color: #05131a;
+    box-shadow: 0 12px 32px rgba(34, 211, 238, 0.28);
+    border-radius: 16px;
+  }
+  .style-dark-impact .subtitle { color: #cbd5e1; }
+  .style-dark-impact .tag-pill {
+    background: rgba(255, 255, 255, 0.07); color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+  }
+  .style-dark-impact .shot-card {
+    background: #0f172a;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.15);
+  }
+  .style-dark-impact .win-bar {
+    background: #162033;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+  }
+  .style-dark-impact .chip-pill {
+    background: rgba(255, 255, 255, 0.1); color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .style-dark-impact .chip-pill k { color: #fde047; }
+  .style-dark-impact .meta-url { color: #94a3b8; }
+
+  /* =========================================================
+     STYLE 4: editorial-bold (瑞士撞色干货报刊风)
+     ========================================================= */
+  .style-editorial-bold {
+    background: var(--bg-grad, #f5f1e8);
+    color: #111111;
+  }
+  .style-editorial-bold .tex {
+    background-image:
+      linear-gradient(rgba(17, 17, 17, 0.065) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 17, 0.065) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .style-editorial-bold .logo-box {
+    background: #ffffff;
+    border: 2.5px solid #111111;
+    border-radius: 12px;
+  }
+  .style-editorial-bold .brand-name { color: #111111; }
+  .style-editorial-bold .brand-cn { color: #44403c; }
+  .style-editorial-bold .badge-pill {
+    background: #1d4ed8; color: #ffffff;
+    border-radius: 10px;
+    border: 2.5px solid #111111;
+    box-shadow: 4px 4px 0 #111111;
+  }
+  .style-editorial-bold .badge-pill .dot { background: #fde047; }
+  .style-editorial-bold .kicker {
+    background: #fde047; color: #111111;
+    border: 2px solid #111111;
+    border-radius: 8px;
+  }
+  .style-editorial-bold .title { color: #111111; }
+  .style-editorial-bold .title .hl {
+    background: #e6392e; color: #ffffff;
+    border-radius: 12px;
+    padding: 0 18px 6px;
+    box-shadow: 5px 5px 0 #111111;
+  }
+  .style-editorial-bold .subtitle { color: #292524; }
+  .style-editorial-bold .tag-pill {
+    background: #ffffff; color: #111111;
+    border: 2px solid #111111;
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 #111111;
+  }
+  .style-editorial-bold .shot-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 2.5px solid #111111;
+    box-shadow: 8px 8px 0 #1d4ed8;
+  }
+  .style-editorial-bold .win-bar {
+    background: #111111;
+    color: #f5f1e8;
+  }
+  .style-editorial-bold .win-title { opacity: 0.9; }
+  .style-editorial-bold .chip-pill {
+    background: #111111; color: #f5f1e8;
+    border-radius: 10px;
+  }
+  .style-editorial-bold .chip-pill k { color: #fde047; }
+  .style-editorial-bold .meta-url { color: #292524; }
 </style>
 </head>
 <body>
-<div id="canvas" class="landscape">
-  <div class="orb orb1"></div>
-  <div class="orb orb2"></div>
-  <div class="orb orb3"></div>
-  <div class="grid-tex"></div>
-  <div class="content">
-    <div class="top-bar">
-      <div class="brand-row">
-        <div class="logo-box" id="logoBox"><img id="logoImg" alt="Logo" /></div>
-        <div><span class="brand-name" id="brandName"></span><span class="brand-cn" id="brandCn"></span></div>
-      </div>
-      <div class="badge-dark"><span class="dot"></span><span id="badgeText"></span></div>
-    </div>
-    <div class="title" id="titleEl"></div>
-    <div class="subtitle" id="subEl"></div>
-    <div class="tags" id="tagsEl"></div>
+<div id="canvas" class="portrait style-xhs-viral layout-top">
+  <div class="bg-layer">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="tex"></div>
   </div>
-  <div class="float-chip" id="chipEl"></div>
-  <div class="shot-wrap shot-main"><img id="mainShot" alt="Main UI" /></div>
-  <div class="shot-secondary shot-sub" id="subShotWrap"><img id="subShot" alt="Secondary UI" /></div>
+
+  <div class="top-bar" id="topBar">
+    <div class="brand-row">
+      <div class="logo-box" id="logoBox"><img id="logoImg" alt="Logo" /></div>
+      <div class="brand-text">
+        <span class="brand-name" id="brandName"></span>
+        <span class="brand-cn" id="brandCn"></span>
+      </div>
+    </div>
+    <div class="badge-pill" id="badgePill"><span class="dot"></span><span id="badgeText"></span></div>
+  </div>
+
+  <div class="main-body">
+    <div class="copy-col">
+      <div class="hero-head">
+        <div class="kicker" id="kickerEl" style="display:none"></div>
+        <div class="title" id="titleEl"></div>
+        <div class="subtitle" id="subEl"></div>
+      </div>
+      <div class="tags-row" id="tagsEl"></div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <div class="shot-card main" id="mainCard">
+        <div class="win-bar">
+          <div class="win-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+          <div class="win-title" id="mainWinTitle"></div>
+          <div style="width:44px"></div>
+        </div>
+        <div class="shot-body" id="mainShotBody">
+          <img id="mainShot" alt="Main UI" />
+        </div>
+      </div>
+
+      <div class="shot-card sub" id="subCard" style="display:none">
+        <div class="win-bar">
+          <div class="win-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+          <div class="win-title" id="subWinTitle"></div>
+          <div style="width:24px"></div>
+        </div>
+        <div class="shot-body">
+          <img id="subShot" alt="Secondary UI" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar" id="footerBar">
+    <div class="chip-pill" id="chipEl"></div>
+    <div class="meta-url" id="metaUrl"></div>
+  </div>
 </div>
+
 <script>
-window.initCover = async function(cfg, mode) {
-  const canvas = document.getElementById('canvas');
-  canvas.className = mode || 'landscape';
+window.initCover = async function(cfg, mode, style, layout) {
+  const validModes = ['landscape', 'portrait', 'square'];
+  const m = validModes.includes(mode) ? mode : 'portrait';
+  const validStyles = ['xhs-viral', 'xhs-clean', 'dark-impact', 'editorial-bold'];
+  const validLayouts = ['top', 'left', 'bottom'];
   const b = cfg.brand || {}, c = cfg.cover || {};
+
+  const chosenStyle = validStyles.includes(style)
+    ? style
+    : (validStyles.includes(c.style) ? c.style : 'xhs-viral');
+
+  const rawLayout = layout || c.layout || 'auto';
+  const chosenLayout = validLayouts.includes(rawLayout)
+    ? rawLayout
+    : (m === 'landscape' ? 'left' : 'top');
+
+  const canvas = document.getElementById('canvas');
+  canvas.className = `${m} style-${chosenStyle} layout-${chosenLayout}${c.frameless ? ' frameless' : ''}`;
   if (c.bgGradient) canvas.style.setProperty('--bg-grad', c.bgGradient);
+
   document.getElementById('brandName').textContent = b.name || 'Product';
   document.getElementById('brandCn').textContent = b.cnName || '';
-  document.getElementById('badgeText').textContent = b.badge || '';
-  if (b.logo) { document.getElementById('logoImg').src = b.logo; }
-  else { document.getElementById('logoBox').style.display = 'none'; }
-  document.getElementById('titleEl').innerHTML = mode === 'portrait'
-    ? (c.titlePortrait || c.titleLandscape || b.name)
-    : (c.titleLandscape || c.titlePortrait || b.name);
-  document.getElementById('subEl').textContent = c.subtitle || b.tagline || '';
+
+  const badgePill = document.getElementById('badgePill');
+  const badgeText = c.badge !== undefined ? c.badge : (b.badge || '');
+  if (badgeText) {
+    document.getElementById('badgeText').textContent = badgeText;
+    badgePill.style.display = 'inline-flex';
+  } else {
+    badgePill.style.display = 'none';
+  }
+
+  if (b.logo) {
+    document.getElementById('logoImg').src = b.logo;
+    document.getElementById('logoBox').style.display = 'flex';
+  } else {
+    document.getElementById('logoBox').style.display = 'none';
+  }
+
+  const kickerEl = document.getElementById('kickerEl');
+  if (c.kicker) {
+    kickerEl.textContent = c.kicker;
+    kickerEl.style.display = 'inline-flex';
+  } else {
+    kickerEl.style.display = 'none';
+  }
+
+  // In 'left' layout, prefer line-broken portrait title if available so narrow left column wraps cleanly
+  const titleHtml = (m === 'landscape' && chosenLayout !== 'left')
+    ? (c.titleLandscape || c.titlePortrait || b.name)
+    : (c.titlePortrait || c.titleLandscape || b.name);
+  document.getElementById('titleEl').innerHTML = titleHtml || 'Product';
+
+  const subText = c.subtitle !== undefined ? c.subtitle : (b.tagline || '');
+  const subEl = document.getElementById('subEl');
+  if (subText) {
+    subEl.textContent = subText;
+    subEl.style.display = 'block';
+  } else {
+    subEl.style.display = 'none';
+  }
+
   const tagsEl = document.getElementById('tagsEl');
-  tagsEl.innerHTML = (c.tags || []).map(t =>
-    `<div class="tag-pill"><span class="ic-dot" style="background:${t.color || '#10b981'}"></span>${t.text}</div>`
-  ).join('');
-  const chipEl = document.getElementById('chipEl');
-  if (c.chipHtml) { chipEl.innerHTML = c.chipHtml; chipEl.style.display = 'flex'; }
-  else { chipEl.style.display = 'none'; }
-  document.getElementById('mainShot').src = c.mainShot || '';
+  const useCheck = chosenStyle === 'xhs-viral' || chosenStyle === 'editorial-bold';
+  const tags = c.tags || [];
+  if (tags.length > 0) {
+    tagsEl.innerHTML = tags.map(t => {
+      const col = t.color || '#10b981';
+      const icon = useCheck
+        ? `<span class="ic-check" style="background:${col}">✓</span>`
+        : `<span class="ic-dot" style="background:${col}"></span>`;
+      return `<div class="tag-pill">${icon}<span>${t.text}</span></div>`;
+    }).join('');
+    tagsEl.style.display = 'flex';
+  } else {
+    tagsEl.style.display = 'none';
+  }
+
+  document.getElementById('mainWinTitle').textContent = c.mainLabel || `${b.name || 'App'} · ${b.version || 'Preview'}`;
+  document.getElementById('subWinTitle').textContent = c.subLabel || 'Live View';
+
+  const stageWrap = document.getElementById('stageWrap');
+  const mainBody = document.getElementById('mainShotBody');
+  const mainShotImg = document.getElementById('mainShot');
+  const subCard = document.getElementById('subCard');
+
+  if (c.mainShot) {
+    mainShotImg.src = c.mainShot;
+    mainShotImg.style.display = 'block';
+    if (c.mainShotFit === 'contain') {
+      mainShotImg.style.objectFit = 'contain';
+      mainShotImg.style.background = chosenStyle === 'dark-impact' ? '#0b1120' : '#f8fafc';
+    }
+  } else {
+    const termSlide = (cfg.video && Array.isArray(cfg.video.slides))
+      ? cfg.video.slides.find(s => s.type === 'terminal' && Array.isArray(s.lines) && s.lines.length)
+      : null;
+    const lines = (Array.isArray(c.previewLines) && c.previewLines.length)
+      ? c.previewLines
+      : (termSlide ? termSlide.lines : [
+          `<span class="g">$</span> ${(cfg.slug || 'app')} init`,
+          `  <span class="m">${b.tagline || 'Ready in seconds.'}</span>`,
+          `<span class="g">$</span> ${(cfg.slug || 'app')} start`,
+          `  <span class="y">✓</span> ${b.platforms || 'Cross-platform ready'}`
+        ]);
+    if (termSlide && termSlide.termTitle && !c.mainLabel) {
+      document.getElementById('mainWinTitle').textContent = termSlide.termTitle;
+    }
+    mainBody.innerHTML = `<div class="fallback-term">${lines.map(l => `<div class="term-line">${l}</div>`).join('')}</div>`;
+  }
+
   if (c.subShot) {
     document.getElementById('subShot').src = c.subShot;
+    subCard.style.display = 'flex';
+    stageWrap.classList.add('has-sub');
   } else {
-    document.getElementById('subShotWrap').style.display = 'none';
+    subCard.style.display = 'none';
+    stageWrap.classList.remove('has-sub');
   }
+
+  const chipEl = document.getElementById('chipEl');
+  const metaUrl = document.getElementById('metaUrl');
+  const footerBar = document.getElementById('footerBar');
+  if (c.chipHtml) {
+    chipEl.innerHTML = c.chipHtml;
+    chipEl.style.display = 'inline-flex';
+  } else {
+    chipEl.style.display = 'none';
+  }
+  const urlText = c.footerText !== undefined ? c.footerText : (b.url || b.platforms || '');
+  metaUrl.textContent = urlText;
+  metaUrl.style.display = urlText ? 'block' : 'none';
+  footerBar.style.display = (c.chipHtml || urlText) ? 'flex' : 'none';
+
   await document.fonts.ready;
   await Promise.all([...document.images].filter(i => i.src).map(i => i.decode().catch(() => {})));
   return true;

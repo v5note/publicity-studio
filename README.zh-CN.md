@@ -147,7 +147,7 @@ publicity-studio check
 5. **纯 CLI / SDK 项目（没有界面截图也能做）**
    > 「这是一个纯命令行工具，没有 UI 截图。请用终端命令动画卡片，帮我做一版 24 秒瑞士撞色杂志风的宣传片。」
 6. **只做封面图**
-   > 「根据 `README.md` 和 `images/` 主界面截图，帮我做一张 1200×900 横屏封面和一张 900×1200 竖屏封面。」
+   > 「根据 `README.md` 和 `images/` 主界面截图，帮我做一张 1440×1080 横屏封面（4:3）和一张 1080×1440 竖屏小红书爆款封面（3:4）。」
 
 > **内置视觉质检闭环**：通过 Agent 调用时，Skill 会先渲染**封面图 + 5 张视频关键帧静帧**并自动读图检查（确认无裂图、无文字溢出、无遮挡），确认版式完美后才启动 30fps 完整视频渲染。
 
@@ -160,8 +160,8 @@ publicity-studio check
 # 2. 生成一份空白产品配置模板
 publicity-studio init my-product.json
 
-# 3. 仅渲染 4:3 横屏 + 3:4 竖屏封面图
-publicity-studio cover --config my-product.json --out ./dist --mode both
+# 3. 仅渲染 4:3 横屏 + 3:4 竖屏高清封面图（支持 xhs-viral / xhs-clean / dark-impact / editorial-bold / all）
+publicity-studio cover --config my-product.json --out ./dist --mode both --style xhs-viral
 
 # 4. 抽取 5 张关键帧快速检查构图与文案
 publicity-studio video --config my-product.json --style dark-cinema \
@@ -199,13 +199,14 @@ publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
 
 ## 5. 会产出什么样的视频与封面
 
-### 3 套视觉风格对比
+### 4 套视觉风格对比
 
 | 风格 (`--style`) | 画面风格与动效语言 | 默认配乐 | 适用产品 |
 |---|---|---|---|
 | **`pastel-island`** | 柔和渐变底色 + 顶部灵动岛动态胶囊字幕 + 大圆角玻璃质感截屏卡片 | `upbeat` | 效率工具、桌面应用、独立开发产品、轻量软件 |
 | **`dark-cinema`** | 深色科技光晕 + 3D 透视景深舞台 + 苹果发布会级暗调质感 | `synthwave` | AI 产品、开发者工具、云原生/安全、硬核开源项目 |
 | **`kinetic-editorial`** | 暖米白纸感网格 + 瑞士撞色 Bento 信息卡片 + 杂志级大字排版 | `upbeat` | 设计工具、SaaS、内容创作产品、年轻化品牌 |
+| **`clean-workflow`** | 极简白画布 + 打字机开场 + 四步总览卡片钻取转场 + 顶部 Stepper + 自动隐退解说卡 + 局部推镜/光标/微音效 | `groove` | AI Agent、B 端 SaaS、研发平台与端到端工作流演示 |
 
 ### 105-BPM 卡点分镜时间轴
 
@@ -220,16 +221,17 @@ publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
 
 - **视频规格**：MP4（H.264 `libx264` CRF 16、`yuv420p`、BT.709 色彩空间、`+faststart` 网络秒播），**30 fps**，`1920×1080`（16:9 横屏）或 `1080×1920`（9:16 竖屏）
 - **音频规格**：AAC **48 kHz 立体声** 192 kbps，`-14 LUFS` 商业平台响度标准（内置无版权原创 `synthwave` 暗黑合成波电子 / `upbeat` 轻快电钢律动，或自定义音轨）
-- **封面规格**：符合抖音 / B站 / 小红书 / YouTube 优质封面要求的高清 PNG：
-  - 横版 4:3：`1200×900`
-  - 竖版 3:4：`900×1200`
+- **封面规格**：符合抖音 / 小红书 / B站优质封面规范（比例 3:4–4:3、无黑边、文字不遮挡主体、构图完整）的高清 PNG，内置 4 套视觉风格（`xhs-viral` 小红书爆款大字报 / `xhs-clean` 清新治愈杂志 / `dark-impact` 深色科技高反差 / `editorial-bold` 瑞士撞色报刊）：
+  - 横版 4:3：`1440×1080`
+  - 竖版 3:4：`1080×1440`
+  - 方版 1:1（可选 `--mode square`）：`1080×1080`
 
 执行 `all` 后的典型输出目录：
 
 ```text
 dist/
-├── my-app-cover-landscape.png                       # 1200×900 抖音标准横封 (4:3)
-├── my-app-cover-portrait.png                        # 900×1200 抖音标准竖封 (3:4)
+├── my-app-cover-landscape.png                       # 1440×1080 抖音/小红书高清横封 (4:3)
+├── my-app-cover-portrait.png                        # 1080×1440 抖音/小红书高清竖封 (3:4)
 ├── my-app-24s-dark-cinema-landscape-synthwave.mp4   # 1920×1080 24秒 30fps 横屏成片
 └── my-app-24s-dark-cinema-portrait-synthwave.mp4    # 1080×1920 24秒 30fps 竖屏成片
 ```

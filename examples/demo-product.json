@@ -11,6 +11,8 @@
     "logo": ""
   },
   "cover": {
+    "style": "xhs-viral",
+    "kicker": "研发效能实测 · 一屏掌控",
     "titleLandscape": "研发交付 <span class=\"hl\">全景洞察</span> 一屏掌控",
     "titlePortrait": "研发交付<br /><span class=\"hl\">全景洞察</span> 一屏掌控",
     "subtitle": "CI/CD 耗时 · 故障 MTTR · 团队吞吐量实时联动",
@@ -27,7 +29,10 @@
     "style": "dark-cinema",
     "duration": 24,
     "bgm": "synthwave",
+    "workflowTitle": "PulseBoard 如何推进一次高效交付",
+    "workflowSubtitle": "围绕研发指标与发布流水线，每一步可观测、可验证",
     "hook": {
+      "typewriterText": "Engineering Delivery Cockpit for Modern Teams",
       "kicker": "THE PROBLEM",
       "title": "CI 构建、告警与工单<br><span style=\"color:#f87171\">散落在 6 个系统？</span>",
       "title2": "现在开始<br><span style=\"color:#52e0a1\">一个驾驶舱全部对齐</span>",
