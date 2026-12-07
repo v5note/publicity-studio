@@ -29,7 +29,7 @@
 | `version` | string | 版本号标签（如 `v2.0.0`） |
 | `tagline` | string | 一句话定位，用于片尾品牌页 |
 | `badge` | string | 顶部/底部徽章文案（如 `免费开源 · MIT`） |
-| `url` | string | 项目官网或仓库短链接（如 `github.com/org/repo`） |
+| `url` | string | 项目官网或仓库短链接（如 `github.com/org/repo`）。**注意：发布小红书时必须留空 `""`**，否则会被渲染到封面右下角与视频片尾触发站外导流限流（详见 [xiaohongshu-compliance.md](./xiaohongshu-compliance.md)） |
 | `platforms` | string | 支持平台（如 `macOS · Windows · Linux`） |
 | `logo` | string | 品牌 Logo 图片路径（PNG/SVG，留空则显示首字母/纯文字） |
 
@@ -49,7 +49,7 @@
 | `subtitle` | string | 副标题，补充核心场景与受众价值 |
 | `tags` | array | 3 个卖点/干货勾选胶囊：`[{"text": "卖点", "color": "#10b981"}, ...]` |
 | `chipHtml` | string (HTML) | 底部安全区亮点角标，可用 `<k>重点词</k>` 高亮 |
-| `footerText` | string | 可选右下角品牌/仓库补充文字（不填时自动复用 `brand.url` 或 `brand.platforms`） |
+| `footerText` | string | 可选右下角品牌/仓库补充文字（不填时自动复用 `brand.url` 或 `brand.platforms`）。**发布小红书时禁止填 URL、域名、外部平台名或不明代号**，应留空 `""` 或填纯产品属性（如 `macOS 原生应用`） |
 | `mainShot` | string | 主展示截图路径（完整呈现在窗口框内，不切边；留空时自动回退为终端/特性预览卡片） |
 | `subShot` | string | 可选辅视图截图路径（并排完整展示，绝不遮挡主视图） |
 | `mainShotFit` | string | 可选主图填充方式：默认 `"cover"`（靠上对齐无黑边），或 `"contain"`（完整留白展示） |
@@ -98,7 +98,7 @@
 | `cursor` | array | 可选，模拟光标移动与点击涟漪轨迹：`[{"t":0.15,"x":0.4,"y":0.5}, {"t":0.45,"x":0.65,"y":0.72,"click":true}]` |
 | `stepLabel` | string | 可选，`clean-workflow` 顶部 Stepper 导航短名（默认自动截取 `title`） |
 | `termTitle` | string | `terminal` 必填：终端窗口标题栏文字（也可作 `clean-workflow` 窗口顶栏标题） |
-| `lines` | string[] | `terminal` 必填：命令行 HTML 行（可用 `<span class="g">` 绿、`c` 青、`y` 黄、`m` 灰） |
+| `lines` | string[] | `terminal` 必填：命令行 HTML 行（可用 `<span class="g">` 绿、`c` 青、`y` 黄、`m` 灰）。**发布小红书时禁止在命令/输出中包含 URL、外部平台名或疑似账号代号** |
 | `eyebrow` | string | 英文小标题（如 `CORE FEATURE 01`） |
 | `bigNum` | string | 两位大序号（如 `"01"`、`"02"`） |
 | `title` | string (HTML) | 功能主标题（建议 2 行，每行 6–10 字） |
