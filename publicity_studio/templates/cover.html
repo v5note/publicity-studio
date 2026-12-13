@@ -204,6 +204,41 @@
     gap: 18px;
     align-items: stretch;
   }
+  /* Portrait / Square vertical stack when two landscape screenshots are shown, preventing narrow side-by-side cropping */
+  #canvas.portrait.layout-top .stage-wrap.has-sub,
+  #canvas.portrait.layout-bottom .stage-wrap.has-sub,
+  #canvas.square.layout-top .stage-wrap.has-sub,
+  #canvas.square.layout-bottom .stage-wrap.has-sub {
+    flex-direction: column;
+  }
+  #canvas.portrait.layout-top .stage-wrap.has-sub .shot-card.sub,
+  #canvas.portrait.layout-bottom .stage-wrap.has-sub .shot-card.sub,
+  #canvas.square.layout-top .stage-wrap.has-sub .shot-card.sub,
+  #canvas.square.layout-bottom .stage-wrap.has-sub .shot-card.sub {
+    flex: 0 0 43%;
+  }
+
+  /* Tight shrink-wrap when single screenshot uses contain fit so no empty bottom void appears inside window card */
+  .stage-wrap.fit-contain {
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-wrap.fit-contain .shot-card.main {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+  }
+  .stage-wrap.fit-contain .shot-body {
+    flex: none;
+    height: auto;
+  }
+  .stage-wrap.fit-contain .shot-body img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+  }
 
   .shot-card {
     flex: 1;
@@ -251,6 +286,7 @@
     object-fit: cover;
     object-position: 50% 8%;
     display: block;
+    image-rendering: -webkit-optimize-contrast;
   }
 
   /* Auto Fallback Preview Card when mainShot is empty */
@@ -701,6 +737,9 @@ window.initCover = async function(cfg, mode, style, layout) {
     if (c.mainShotFit === 'contain') {
       mainShotImg.style.objectFit = 'contain';
       mainShotImg.style.background = chosenStyle === 'dark-impact' ? '#0b1120' : '#f8fafc';
+      if (!c.subShot) stageWrap.classList.add('fit-contain');
+    } else {
+      stageWrap.classList.remove('fit-contain');
     }
   } else {
     const termSlide = (cfg.video && Array.isArray(cfg.video.slides))

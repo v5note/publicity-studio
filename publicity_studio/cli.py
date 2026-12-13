@@ -359,6 +359,50 @@ def _resolve_cover_styles(cfg: dict, style_arg: str | None, video_style: str | N
     return ["xhs-viral"]
 
 
+def _prepare_sharp_image(uri: str, out_dir: Path, max_dim: int) -> str:
+    """Downscale oversized local images with Lanczos + subtle unsharp mask so Chrome renders crisp UI text."""
+    if not uri or not uri.startswith("file://"):
+        return uri
+    try:
+        from urllib.parse import unquote, urlparse
+        from PIL import Image, ImageFilter
+    except ImportError:
+        return uri
+    src = Path(unquote(urlparse(uri).path))
+    if not src.exists():
+        return uri
+    try:
+        with Image.open(src) as im:
+            w, h = im.size
+            if max(w, h) <= max_dim:
+                return uri
+            scale = max_dim / float(max(w, h))
+            nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+            out_path = out_dir / f"{src.stem}_{nw}x{nh}.png"
+            if not out_path.exists():
+                resized = im.convert("RGBA").resize((nw, nh), Image.Resampling.LANCZOS)
+                resized = resized.filter(ImageFilter.UnsharpMask(radius=0.65, percent=55, threshold=2))
+                resized.save(out_path, format="PNG")
+            return out_path.as_uri()
+    except Exception:
+        return uri
+
+
+def _prepare_sharp_cfg(cfg: dict, tmp_dir: Path, max_dim: int = 2160) -> dict:
+    """Return a copy of cfg whose oversized screenshots are pre-downscaled cleanly for sharp UI rendering."""
+    img_dir = tmp_dir / "sharp_imgs"
+    img_dir.mkdir(parents=True, exist_ok=True)
+    updated = copy.deepcopy(cfg)
+    for key in ("mainShot", "subShot"):
+        if updated.get("cover", {}).get(key):
+            updated["cover"][key] = _prepare_sharp_image(updated["cover"][key], img_dir, max_dim)
+    for sl in updated.get("video", {}).get("slides", []):
+        for media_key in ("image", "poster"):
+            if sl.get(media_key):
+                sl[media_key] = _prepare_sharp_image(sl[media_key], img_dir, max_dim)
+    return updated
+
+
 async def render_covers(
     cfg: dict,
     out_dir: Path,
@@ -368,6 +412,12 @@ async def render_covers(
     video_style: str | None = None,
 ) -> list[Path]:
     from playwright.async_api import async_playwright
+
+    try:
+        from PIL import Image, ImageFilter
+        has_pil = True
+    except ImportError:
+        has_pil = False
 
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = cfg.get("slug", "promo")
@@ -380,22 +430,36 @@ async def render_covers(
     styles_to_run = _resolve_cover_styles(cfg, style, video_style=video_style)
     multi_style = len(styles_to_run) > 1
     outputs: list[Path] = []
-    async with async_playwright() as pw:
-        browser = await _launch_browser(pw)
-        for st in styles_to_run:
-            for m in modes:
-                w, h = COVER_SIZES[m]
-                page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
-                await page.goto((TEMPLATES / "cover.html").as_uri())
-                await page.evaluate("([cfg, m, st, ly]) => window.initCover(cfg, m, st, ly)", [cfg, m, st, layout])
-                out_name = f"{slug}-cover-{st}-{m}.png" if multi_style else f"{slug}-cover-{m}.png"
-                out_path = out_dir / out_name
-                await page.screenshot(path=str(out_path))
-                eff_layout = layout or cfg.get("cover", {}).get("layout") or ("left" if m == "landscape" else "top")
-                print(f"[cover] {out_path} ({w}x{h}, style={st}, layout={eff_layout})", flush=True)
-                outputs.append(out_path)
-                await page.close()
-        await browser.close()
+    tmp_dir = Path(tempfile.mkdtemp(prefix="publicity_cover_"))
+    try:
+        sharp_cfg = _prepare_sharp_cfg(cfg, tmp_dir, max_dim=2200)
+        dpr = 2 if has_pil else 1
+        async with async_playwright() as pw:
+            browser = await _launch_browser(pw)
+            for st in styles_to_run:
+                for m in modes:
+                    w, h = COVER_SIZES[m]
+                    page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=dpr)
+                    await page.goto((TEMPLATES / "cover.html").as_uri())
+                    await page.evaluate("([cfg, m, st, ly]) => window.initCover(cfg, m, st, ly)", [sharp_cfg, m, st, layout])
+                    out_name = f"{slug}-cover-{st}-{m}.png" if multi_style else f"{slug}-cover-{m}.png"
+                    out_path = out_dir / out_name
+                    if has_pil and dpr > 1:
+                        hi_path = tmp_dir / f"{out_name}.2x.png"
+                        await page.screenshot(path=str(hi_path))
+                        with Image.open(hi_path) as im:
+                            final_im = im.resize((w, h), Image.Resampling.LANCZOS)
+                            final_im = final_im.filter(ImageFilter.UnsharpMask(radius=0.5, percent=40, threshold=2))
+                            final_im.save(out_path, format="PNG")
+                    else:
+                        await page.screenshot(path=str(out_path))
+                    eff_layout = layout or cfg.get("cover", {}).get("layout") or ("left" if m == "landscape" else "top")
+                    print(f"[cover] {out_path} ({w}x{h}, style={st}, layout={eff_layout})", flush=True)
+                    outputs.append(out_path)
+                    await page.close()
+            await browser.close()
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
     return outputs
 
 
@@ -408,8 +472,8 @@ async def _video_worker(pw, cfg: dict, opts: dict, idx: int, frames: list[int], 
     ff = subprocess.Popen(
         [
             "ffmpeg", "-v", "error", "-y",
-            "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+            "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "png", "-i", "-",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             str(seg_path),
         ],
@@ -417,13 +481,16 @@ async def _video_worker(pw, cfg: dict, opts: dict, idx: int, frames: list[int], 
     )
     for n, f in enumerate(frames):
         await page.evaluate(f"window.renderAt({f / FPS:.5f})")
-        buf = await page.screenshot(type="jpeg", quality=95)
-        ff.stdin.write(buf)
+        buf = await page.screenshot(type="png")
+        await asyncio.to_thread(ff.stdin.write, buf)
         if n % 60 == 0:
             print(f"  [w{idx}] frame {f} ({n + 1}/{len(frames)})", flush=True)
-    ff.stdin.close()
-    rc = ff.wait()
-    await browser.close()
+    await asyncio.to_thread(ff.stdin.close)
+    rc = await asyncio.to_thread(ff.wait)
+    try:
+        await asyncio.wait_for(browser.close(), timeout=8.0)
+    except Exception:
+        pass
     if rc != 0:
         raise RuntimeError(f"ffmpeg segment worker {idx} exited with code {rc}")
 
@@ -454,18 +521,23 @@ async def render_video(
             opts = {"style": st, "w": w, "h": h, "duration": duration}
 
             if stills:
-                async with async_playwright() as pw:
-                    browser = await _launch_browser(pw)
-                    page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
-                    await page.goto((TEMPLATES / "video.html").as_uri())
-                    await page.evaluate("([cfg, opts]) => window.initVideo(cfg, opts)", [cfg, opts])
-                    for ts in [float(x) for x in stills.split(",")]:
-                        await page.evaluate(f"window.renderAt({ts:.5f})")
-                        p = out_dir / f"{slug}-{st}-{asp}-t{ts:05.2f}.png"
-                        await page.screenshot(path=str(p))
-                        print(f"[still] {p}", flush=True)
-                        outputs.append(p)
-                    await browser.close()
+                still_tmp = Path(tempfile.mkdtemp(prefix="publicity_still_"))
+                try:
+                    sharp_cfg = _prepare_sharp_cfg(cfg, still_tmp, max_dim=max(w, h) + 320)
+                    async with async_playwright() as pw:
+                        browser = await _launch_browser(pw)
+                        page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+                        await page.goto((TEMPLATES / "video.html").as_uri())
+                        await page.evaluate("([cfg, opts]) => window.initVideo(cfg, opts)", [sharp_cfg, opts])
+                        for ts in [float(x) for x in stills.split(",")]:
+                            await page.evaluate(f"window.renderAt({ts:.5f})")
+                            p = out_dir / f"{slug}-{st}-{asp}-t{ts:05.2f}.png"
+                            await page.screenshot(path=str(p))
+                            print(f"[still] {p}", flush=True)
+                            outputs.append(p)
+                        await browser.close()
+                finally:
+                    shutil.rmtree(still_tmp, ignore_errors=True)
                 continue
 
             tmp_dir = Path(tempfile.mkdtemp(prefix="publicity_studio_"))
@@ -473,6 +545,7 @@ async def render_video(
                 sfx_events = _collect_sfx_events(cfg, st, duration)
                 bgm_wav = prepare_bgm(bgm_choice, duration, cfg_dir, tmp_dir, sfx_events=sfx_events)
                 render_cfg = prepare_clip_frames(cfg, tmp_dir, duration, st)
+                render_cfg = _prepare_sharp_cfg(render_cfg, tmp_dir, max_dim=max(w, h) + 320)
                 total = int(round(duration * FPS))
                 chunk = (total + workers - 1) // workers
                 segs: list[Path] = []
