@@ -16,7 +16,7 @@
 
 **Publicity Studio**（`publicity-studio`）将任意软件、App、SaaS、CLI 或开源项目的文档、代码与界面截图，全自动渲染为**可直接发布的产品宣传视频**（1080p 30fps MP4）与**抖音/B站/小红书/YouTube 标准封面图**（4:3 横图 + 3:4 竖图）。
 
-内置 **3 套截然不同的视觉风格** × **横竖双画幅（16:9 / 9:16）** × **2 首无版权原创 105-BPM 卡点配乐**，基于无头 Chrome + `ffmpeg` 渲染，兼容 **Antigravity、Claude Code、Cursor、Codex** 等主流 AI Agent。
+内置 **5 套截然不同的视觉风格** × **横竖双画幅（16:9 / 9:16）** × **4 首无版权原创配乐** × **AI 口播配音与双语毛玻璃字幕（BGM 自动闪避）** × **生成前交互式风格选择器**，基于无头 Chrome + `ffmpeg` 渲染，兼容 **Antigravity、Claude Code、Cursor、Codex** 等主流 AI Agent。
 
 ---
 
@@ -30,10 +30,11 @@
 - [3. 安装完成后如何调用](#3-安装完成后如何调用)
   - [A. 斜杠命令 / 显式指名调用](#a-斜杠命令--显式指名调用)
   - [B. 自然语言提示词自动触发（直接复制可用）](#b-自然语言提示词自动触发直接复制可用)
-  - [C. 独立 CLI 命令行调用](#c-独立-cli-命令行调用)
+  - [C. 独立 CLI 命令行调用与交互式选风格](#c-独立-cli-命令行调用与交互式选风格)
 - [4. 需要提供给 Skill 什么素材](#4-需要提供给-skill-什么素材)
 - [5. 会产出什么样的视频与封面](#5-会产出什么样的视频与封面)
-  - [3 套视觉风格对比](#3-套视觉风格对比)
+  - [5 套视觉风格对比](#5-套视觉风格对比)
+  - [AI 口播配音、双语字幕与 BGM 自动闪避](#ai-口播配音双语字幕与-bgm-自动闪避)
   - [105-BPM 卡点分镜时间轴](#105-bpm-卡点分镜时间轴)
   - [成品规格与产出文件示例](#成品规格与产出文件示例)
 - [6. 目录结构与配置规范](#6-目录结构与配置规范)
@@ -47,7 +48,7 @@
 | Python | 3.8 及以上 | 系统自带或 `brew install python` |
 | `ffmpeg` & `ffprobe` | 负责视频编码、音画混流与响度母带处理 | `brew install ffmpeg` |
 | 浏览器 | Google Chrome（或 Playwright 内置 Chromium） | 已安装 Chrome 或 `playwright install chromium` |
-| Python 依赖 | `playwright`、`numpy` | `pip install playwright numpy` |
+| Python 依赖 | `playwright`、`numpy`（可选 `edge-tts`） | `pip install playwright numpy edge-tts` |
 
 安装完成后可随时一键自检环境：
 
@@ -137,48 +138,64 @@ publicity-studio check
 `SKILL.md` 已注册完整的中英文触发词（如「做个宣传片」「生成产品宣传视频」「出横屏/竖屏视频」「做一张抖音封面」「promo video」「product launch video」等），直接用自然语言提问即可自动触发：
 
 1. **一键全套出片（最常用）**
-   > 「参考当前项目的 README、代码和 `images/` 里的截图，帮我做一套 24 秒产品宣传片（横屏 + 竖屏）以及抖音 4:3 和 3:4 封面图，输出到 `promo/` 目录。」
-2. **一次出 3 套不同风格做对比**
-   > 「用 3 种不同视觉风格（柔和灵动岛、深色科技电影、瑞士撞色杂志风）各出一版 24 秒横屏宣传片，让我挑最合适的一版。」
-3. **同时出 24 秒紧凑版 + 48 秒舒缓版**
+   > 「参考当前项目的 README、代码和 `images/` 里的截图，帮我做一套产品宣传片（横屏 + 竖屏）以及抖音 4:3 和 3:4 封面图，输出到 `promo/` 目录。」
+2. **破晓发布会风 + AI 口播配音 + 双语毛玻璃字幕（推荐旗舰发布）**
+   > 「用 `dawn-keynote` 破晓发布会风为项目做一条带中文口播配音和双语毛玻璃字幕的产品发布片，明暗交替展示核心模块，片尾放核心数据落版。」
+3. **生成前先交互式选风格**
+   > 「先列出 5 套视频风格和口播选项让我选，确认后再开始渲染。」
+4. **一次出多套不同风格做对比**
+   > 「用 5 种不同视觉风格（`--style all`）各出一版横屏宣传片，让我挑最合适的一版。」
+5. **同时出 24 秒紧凑版 + 48 秒舒缓版**
    > 「给这个产品出两款宣传视频：一个 24 秒快节奏紧凑版，一个 48 秒舒缓演示版，横竖屏都要。」
-4. **指定自己的背景音乐**
+6. **指定自己的背景音乐或预录口播**
    > 「用深色科技电影风给项目做个 24 秒宣传片，背景音乐用 `./assets/bgm.mp3`。」
-5. **纯 CLI / SDK 项目（没有界面截图也能做）**
+7. **纯 CLI / SDK 项目（没有界面截图也能做）**
    > 「这是一个纯命令行工具，没有 UI 截图。请用终端命令动画卡片，帮我做一版 24 秒瑞士撞色杂志风的宣传片。」
-6. **只做封面图**
+8. **只做封面图**
    > 「根据 `README.md` 和 `images/` 主界面截图，帮我做一张 1440×1080 横屏封面（4:3）和一张 1080×1440 竖屏小红书爆款封面（3:4）。」
 
-> **内置视觉质检闭环**：通过 Agent 调用时，Skill 会先渲染**封面图 + 5 张视频关键帧静帧**并自动读图检查（确认无裂图、无文字溢出、无遮挡），确认版式完美后才启动 30fps 完整视频渲染。
+> **内置交互选型 & 视觉质检闭环**：通过 Agent 调用时，可先以交互式选项让用户选择风格、画幅与口播配音；随后渲染**封面图 + 关键帧静帧**并自动读图检查（确认无裂图、无文字溢出、无遮挡），确认版式完美后才启动 30fps 完整视频渲染。
 
-### C. 独立 CLI 命令行调用
+### C. 独立 CLI 命令行调用与交互式选风格
 
 ```bash
-# 1. 环境自检
+# 1. 环境自检（含 edge-tts 口播依赖检测）
 publicity-studio check
 
-# 2. 生成一份空白产品配置模板
+# 2. 查看内置全部 5 套视觉风格与推荐口播音色
+publicity-studio styles
+publicity-studio voices
+
+# 3. 生成一份空白产品配置模板
 publicity-studio init my-product.json
 
-# 3. 仅渲染 4:3 横屏 + 3:4 竖屏高清封面图（支持 xhs-viral / xhs-clean / dark-impact / editorial-bold / all）
+# 4. 交互式渲染向导（生成前依次选择风格 / 画幅 / 口播音色 / BGM 并确认）
+#    提示：在交互终端中省略 --style 也会自动弹出该向导；传 --yes/-y 可跳过交互
+publicity-studio video --config examples/dawn-keynote-demo.json -i --out ./dist
+
+# 5. 直接渲染「破晓发布会风 + AI 口播配音 + 双语毛玻璃字幕 + dawn 配乐」
+publicity-studio video --config examples/dawn-keynote-demo.json \
+  --style dawn-keynote --voiceover --voice zh-CN-YunxiNeural --out ./dist
+
+# 6. 仅渲染 4:3 横屏 + 3:4 竖屏高清封面图（支持 xhs-viral / xhs-clean / dark-impact / editorial-bold / all）
 publicity-studio cover --config my-product.json --out ./dist --mode both --style xhs-viral
 
-# 4. 抽取 5 张关键帧快速检查构图与文案
-publicity-studio video --config my-product.json --style dark-cinema \
-  --stills 1.5,5.0,10.0,18.8,22.0 --out ./dist/preview
+# 7. 抽取关键帧静帧快速检查构图、文案与字幕
+publicity-studio video --config examples/dawn-keynote-demo.json --style dawn-keynote \
+  --stills 2.0,6.5,14.0,17.5,25.0,29.5 --out ./dist/preview
 
-# 5. 渲染 24 秒 1080p 深色科技风横屏宣传片（配内置 synthwave 电子乐）
+# 8. 渲染 24 秒 1080p 深色科技风横屏宣传片（配内置 synthwave 电子乐）
 publicity-studio video --config my-product.json --style dark-cinema \
   --aspect landscape --duration 24 --bgm synthwave --out ./dist
 
-# 6. 一次性输出全部 3 套视觉风格
+# 9. 一次性输出全部 5 套视觉风格
 publicity-studio video --config my-product.json --style all --aspect landscape --out ./dist
 
-# 7. 一键产出封面 + 横竖屏双版视频
+# 10. 一键产出封面 + 横竖屏双版视频（同样支持 -i 交互式选型与 --voiceover）
 publicity-studio all --config my-product.json --style kinetic-editorial --aspect both --out ./dist
 
-# 8. 单独导出无版权 105-BPM 配乐（WAV）
-publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
+# 11. 单独导出无版权原创配乐（dawn / groove / synthwave / upbeat）
+publicity-studio bgm --style dawn --duration 24 --out ./dist/dawn.wav
 ```
 
 ---
@@ -192,25 +209,35 @@ publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
 | **项目文档 / 代码** | 必需（或在对话中口述卖点） | `README.md`、Release Notes、官网或几句话介绍 | Agent 自动提炼产品名、版本号、用户痛点、核心卖点、支持平台与仓库链接。 |
 | **产品界面截图** | 推荐（CLI 项目可省略） | 1 张浅色/主界面图 + 1 张深色/辅视图 + 2–6 张核心功能截图（PNG/JPG/WebP） | 建议 1080p 或 Retina 高清图。**没有 UI 截图？** 纯 CLI/SDK 项目会自动使用带语法高亮的 `terminal` 终端打字动画卡片出片。 |
 | **品牌 Logo** | 可选 | 透明底 PNG 或 SVG | 不提供时模板会自动优雅隐藏 Logo 位，不会出现裂图。 |
-| **自定义背景音乐** | 可选 | 本地 `.mp3`、`.wav` 或 `.mp4`（自动提取音轨） | 自动循环或裁剪到目标时长，并在结尾做平滑淡出；不提供时自动使用内置无版权 105-BPM 原创曲（`synthwave` / `upbeat`）。 |
-| **风格与规格偏好** | 可选 | 风格（3 选 1 或 `all`）、画幅（横/竖/双版）、时长（24s/48s）、输出目录 | 不指定时默认生成 `dark-cinema` 24 秒版 + 4:3/3:4 封面图。 |
+| **自定义背景音乐 / 口播** | 可选 | 本地 `.mp3`、`.wav`、`.m4a` 或 `.mp4` | BGM 自动循环/裁剪并淡出，不提供时使用内置 4 首原创曲（`dawn` / `groove` / `synthwave` / `upbeat`）；口播支持 `edge-tts` AI 合成、macOS 离线 `say` 或导入预录人声。 |
+| **风格与规格偏好** | 可选 | 风格（5 选 1 或 `all`）、画幅（横/竖/双版）、口播开关与音色、时长（24s/48s 或 `autoTiming`） | CLI 可通过 `-i` 在渲染前交互式选择；不指定时默认使用配置风格 + 4:3/3:4 封面图。 |
 
 ---
 
 ## 5. 会产出什么样的视频与封面
 
-### 4 套视觉风格对比
+### 5 套视觉风格对比
 
 | 风格 (`--style`) | 画面风格与动效语言 | 默认配乐 | 适用产品 |
 |---|---|---|---|
-| **`pastel-island`** | 柔和渐变底色 + 顶部灵动岛动态胶囊字幕 + 大圆角玻璃质感截屏卡片 | `upbeat` | 效率工具、桌面应用、独立开发产品、轻量软件 |
-| **`dark-cinema`** | 深色科技光晕 + 3D 透视景深舞台 + 苹果发布会级暗调质感 | `synthwave` | AI 产品、开发者工具、云原生/安全、硬核开源项目 |
-| **`kinetic-editorial`** | 暖米白纸感网格 + 瑞士撞色 Bento 信息卡片 + 杂志级大字排版 | `upbeat` | 设计工具、SaaS、内容创作产品、年轻化品牌 |
-| **`clean-workflow`** | 极简白画布 + 打字机开场 + 四步总览卡片钻取转场 + 顶部 Stepper + 自动隐退解说卡 + 局部推镜/光标/微音效 | `groove` | AI Agent、B 端 SaaS、研发平台与端到端工作流演示 |
+| **`dawn-keynote`** | **破晓发布会风**：暖米白与深邃黑明暗交替 + 底部暖橙地平线光晕 + `NEW #1` 暗黑章节过场卡 + 左标右窗暗黑剧场 + 全屏天光宣言 + 橙色数据落版片尾 + 双语毛玻璃口播字幕 | `dawn` | 旗舰产品发布片、设计系统/UI 库、需要口播解说的高级感产品片 |
+| **`clean-workflow`** | **极简白工作流风**：极简白画布 + 打字机开场 + 四步总览卡片钻取转场 + 顶部 Stepper + 自动隐退解说卡 + 局部推镜/拟真光标/UI 微音效 | `groove` | AI Agent、B 端 SaaS、研发平台与端到端工作流演示 |
+| **`dark-cinema`** | **深色科技电影风**：深色科技光晕 + 3D 透视景深舞台 + 苹果发布会级暗调质感 | `synthwave` | AI 产品、开发者工具、云原生/安全、硬核开源项目 |
+| **`pastel-island`** | **柔和灵动岛风**：柔和渐变底色 + 顶部灵动岛动态胶囊字幕 + 大圆角玻璃质感截屏卡片 | `upbeat` | 效率工具、桌面应用、独立开发产品、轻量软件 |
+| **`kinetic-editorial`** | **瑞士撞色杂志风**：暖米白纸感网格 + 瑞士撞色 Bento 信息卡片 + 杂志级大字排版 | `upbeat` | 设计工具、SaaS、内容创作产品、年轻化品牌 |
+
+### AI 口播配音、双语字幕与 BGM 自动闪避
+
+所有 5 套风格均支持一键开启口播与字幕（在 JSON 中配置 `video.voiceover` 与各段 `narration` / `narrationEn`，或 CLI 传入 `--voiceover`）：
+
+- **多引擎合成与离线兜底**：默认使用免费的微软神经网络语音 **`edge-tts`**（推荐音色：`zh-CN-YunxiNeural` 沉稳男声、`zh-CN-XiaoxiaoNeural` 自然女声、`zh-CN-YunjianNeural` 磁性男声、`zh-CN-XiaoyiNeural` 轻快女声，运行 `publicity-studio voices` 查看完整列表），离线时自动回退至 macOS 本地 `say`，也支持按片段或整条导入预录人声。
+- **声画自动对齐（`autoTiming`）**：自动测量每段口播实际时长并弹性适配对应画面停留时间，确保每句旁白从容说完不被截断。
+- **双语毛玻璃字幕胶囊**：固定在底部安全区，同步显示中文主字幕与英文译文副字幕，帧级精准卡点。
+- **BGM 自动闪避（Ducking）**：说话时自动将背景音乐平滑压低（默认 `-14 dB`），停顿与片尾柔和回升，口播人声经 `-16 LUFS` 响度标准化清晰透亮。
 
 ### 105-BPM 卡点分镜时间轴
 
-三套风格全部严格对齐 **105-BPM 音乐节拍**（当设为 `48s` 等其他时长时自动等比拉伸）：
+无口播模式下，各风格严格对齐 **105-BPM 音乐节拍**（当设为 `48s` 等其他时长时自动等比拉伸；开启口播且启用 `autoTiming` 时自动按口播节奏编排）：
 
 1. **`0.00s – 3.43s` · Hook 痛点开场**：3–6 张痛点卡片依次入场，在首个重拍处瞬间收拢抛出你的产品方案。
 2. **`3.43s – 18.60s` · 核心功能轮播**：界面截图与终端卡片按乐句小节精准切换，配合丝滑缓动缩放与透视运镜。
@@ -220,7 +247,7 @@ publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
 ### 成品规格与产出文件示例
 
 - **视频规格**：MP4（H.264 `libx264` CRF 16、`yuv420p`、BT.709 色彩空间、`+faststart` 网络秒播），**30 fps**，`1920×1080`（16:9 横屏）或 `1080×1920`（9:16 竖屏）
-- **音频规格**：AAC **48 kHz 立体声** 192 kbps，`-14 LUFS` 商业平台响度标准（内置无版权原创 `synthwave` 暗黑合成波电子 / `upbeat` 轻快电钢律动，或自定义音轨）
+- **音频规格**：AAC **48 kHz 立体声** 192 kbps，`-14 LUFS` 商业平台响度标准（内置 4 首无版权原创曲：`dawn` 破晓环境钢琴 / `groove` 现代律动 Funk / `synthwave` 暗黑合成波电子 / `upbeat` 轻快电钢律动，支持 AI 口播混音与 BGM 自动闪避）
 - **封面规格**：符合抖音 / 小红书 / B站优质封面规范（比例 3:4–4:3、无黑边、文字不遮挡主体、构图完整）的高清 PNG，内置 4 套视觉风格（`xhs-viral` 小红书爆款大字报 / `xhs-clean` 清新治愈杂志 / `dark-impact` 深色科技高反差 / `editorial-bold` 瑞士撞色报刊）：
   - 横版 4:3：`1440×1080`
   - 竖版 3:4：`1080×1440`
@@ -248,21 +275,25 @@ publicity-studio/
 ├── pyproject.toml              # Python 包与 CLI 入口定义
 ├── LICENSE                     # MIT 开源协议
 ├── publicity_studio/           # 核心 Python 包
-│   ├── cli.py                  # CLI 命令（check / init / cover / video / bgm / all）
-│   ├── bgm.py                  # 纯 NumPy 105-BPM 无版权原创 BGM 合成引擎
+│   ├── cli.py                  # CLI 命令（check / styles / voices / init / cover / video / bgm / all）与交互式选型向导
+│   ├── bgm.py                  # 纯 NumPy 105-BPM 无版权原创 BGM（dawn/groove/synthwave/upbeat）与 UI 微音效合成引擎
+│   ├── voiceover.py            # AI 口播合成（edge-tts / macOS say / 预录音频）、声画对齐与 BGM 自动闪避混音
 │   └── templates/
-│       ├── cover.html          # 4:3 & 3:4 封面渲染模板
-│       └── video.html          # 3 风格 × 横竖屏通用视频渲染引擎
+│       ├── cover.html          # 4:3 & 3:4 & 1:1 高清封面渲染模板
+│       └── video.html          # 5 风格 × 横竖屏 + 双语字幕通用视频渲染引擎
 ├── scripts/
 │   └── publicity-studio.sh     # 免安装启动脚本（兼容软链接调用）
 ├── references/
-│   └── config-schema.md        # 完整 JSON 配置字段、颜色令牌与时间轴规范
+│   ├── config-schema.md        # 完整 JSON 配置字段、口播规范、颜色令牌与时间轴说明
+│   └── xiaohongshu-compliance.md # 小红书与多平台发布合规规范
 └── examples/
-    └── demo-product.json       # 可直接运行的通用示例配置
+    ├── demo-product.json       # 通用示例配置
+    └── dawn-keynote-demo.json  # 破晓发布会风 + AI 口播 + 双语字幕完整示例配置
 ```
 
 - 完整 JSON 配置字段说明：[references/config-schema.md](./references/config-schema.md)
 - 通用示例配置：[examples/demo-product.json](./examples/demo-product.json)
+- 破晓发布会风 + 口播示例：[examples/dawn-keynote-demo.json](./examples/dawn-keynote-demo.json)
 
 ## License
 

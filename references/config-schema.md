@@ -60,21 +60,36 @@
 ### `video`（视频配置）
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `style` | string | 默认视觉风格：`pastel-island` \| `dark-cinema` \| `kinetic-editorial` \| `clean-workflow`（极简白工作流风） |
-| `duration` | number | 默认时长（秒），推荐 `24`（紧凑）或 `48`（舒缓） |
-| `bgm` | string | `synthwave` \| `upbeat` \| `groove`（现代律动 Funk，适配 `clean-workflow`） \| 本地音频/视频路径 |
+| `style` | string | 默认视觉风格：`dawn-keynote`（破晓发布会风，明暗交替 + 口播字幕） \| `clean-workflow`（极简白工作流风） \| `dark-cinema` \| `pastel-island` \| `kinetic-editorial` |
+| `duration` | number | 默认时长（秒），推荐 `24`（紧凑）或 `48`（舒缓）；开启口播且 `voiceover.autoTiming` 为 `true` 时会按口播长度自动适配 |
+| `bgm` | string | `dawn`（破晓环境钢琴，最适配口播） \| `groove`（现代律动 Funk） \| `synthwave` \| `upbeat` \| 本地音频/视频路径 |
 | `sfx` | boolean | 可选，是否混入合成 UI 微音效（打字机/点击/转场 Whoosh；`clean-workflow` 默认开启，可用 `--no-sfx` 关闭） |
+| `voiceover` | object | 可选，AI 口播配音、双语毛玻璃字幕与 BGM 自动闪避配置（见下方 `video.voiceover`） |
 | `workflowTitle` | string | 可选，`clean-workflow` 总览卡片墙主标题（如 `PulseBoard 如何完成一次交付`） |
 | `workflowSubtitle` | string | 可选，`clean-workflow` 总览卡片墙副标题 |
-| `accent` | string | 可选，`clean-workflow` 品牌高亮色（默认 `#10b981` 薄荷绿） |
+| `accent` | string | 可选，`clean-workflow` / `dawn-keynote` 品牌高亮色（`clean-workflow` 默认 `#10b981`，`dawn-keynote` 默认 `#ea580c`） |
 | `hook` | object | 开场引入段配置（支持痛点卡片或打字机品牌开场） |
 | `slides` | array | 中段核心功能展示页列表（推荐 2–6 页，自动均分时间轴） |
 | `finale` | object | 片尾闪切与品牌落版配置 |
+
+#### `video.voiceover`（AI 口播配音与双语字幕）
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `enabled` | boolean | 是否开启口播配音（配置了任意 `narration` 时默认自动开启；CLI 可用 `--voiceover` / `--no-voiceover` 覆盖） |
+| `engine` | string | 语音合成引擎：`edge-tts`（默认，免费微软神经网络语音，离线时自动回退至 `macos-say`） \| `macos-say`（macOS 离线系统语音） |
+| `voice` | string | 音色 ID（默认 `zh-CN-YunxiNeural` 沉稳男声；可选 `zh-CN-XiaoxiaoNeural` / `zh-CN-YunjianNeural` / `zh-CN-XiaoyiNeural` / `Tingting`，运行 `publicity-studio voices` 查看完整列表） |
+| `rate` / `pitch` | string | 可选，`edge-tts` 语速与音调微调，如 `"+5%"`、`"-5%"`、`"+0Hz"` |
+| `bgmDuckDb` | number | 口播说话时 BGM 自动闪避衰减分贝（默认 `-14`，人声清晰突出） |
+| `subtitles` | boolean | 是否在底部渲染毛玻璃双语口播字幕胶囊（默认 `true`） |
+| `autoTiming` | boolean | 是否根据每段口播实际音频时长自动适配画面停留时间，避免人声被截断（默认 `true`） |
+| `audio` | string | 可选，整条预录口播音频路径（MP3/WAV/M4A），可搭配 `cues: [{"start": 0.5, "end": 3.2, "text": "...", "textEn": "..."}]` 同步字幕 |
 
 #### `video.hook`
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `mode` | string | 可选，设为 `"typewriter"` 时启用极简品牌打字机开场（`clean-workflow` 自动默认启用） |
+| `dawnSlogan` | string (HTML) | 可选，`dawn-keynote` 破晓开场两行诗意标语（可用 `<span class="muted">第二行</span>` 形成层次） |
+| `narration` / `narrationEn` | string | 可选，开场中文口播稿与英文字幕译文（也可设 `audio` 指向单段预录音频） |
 | `typewriterText` | string | 打字机逐字敲出的 Slogan（不填时自动复用 `brand.tagline`） |
 | `kicker` | string | 英文小标（如 `THE PROBLEM`） |
 | `title` | string (HTML) | 痛点大标题（支持 `<br>` 与内联 `<span>` 强调色） |
@@ -105,12 +120,18 @@
 | `sub` | string | 功能说明副标题（1 句话，在 `clean-workflow` 中作为左下自动隐退解说卡内容） |
 | `caption` | string (HTML) | `pastel-island` 顶部灵动岛字幕（可用 `<k>重点</k>`） |
 | `color` | string | `kinetic-editorial` 撞色主题色：`cobalt` \| `emerald` \| `vermilion` \| `ink` \| `amber` \| `plum` |
+| `tone` | string | 可选，`dawn-keynote` 舞台明暗：`light`（暖白全幅窗，第 1 页默认） \| `dark`（暗黑左标右窗剧场，第 2 页起默认） |
+| `chapter` | object | 可选，`dawn-keynote` 章节暗黑地平线过场卡：`{"kicker": "NEW #1", "title": "06 构件", "sub": "Six blocks", "tags": "亮点 A · 亮点 B", "narration": "...", "narrationEn": "..."}` |
+| `narration` / `narrationEn` | string | 可选，本页中文口播稿与英文字幕译文（也可设 `audio` 指向单段预录音频） |
 
 #### `video.finale`
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `statement` | string (HTML) | 片尾核心价值宣言 |
+| `statement` | string (HTML) | 片尾核心价值宣言（在 `dawn-keynote` 中呈现为全屏暗黑天光诗意过场） |
 | `flashWords` | string[] | 4 个快切节奏词（卡点 18.6s–21.3s 闪切段落） |
+| `stats` | array | 可选，`dawn-keynote` 片尾暖橙核心数据落版：`[{"value": "205", "label": "组件", "en": "components"}, ...]` |
+| `narration` / `narrationEn` | string | 可选，宣言段中文口播稿与英文字幕译文 |
+| `endNarration` / `endNarrationEn` | string | 可选，片尾品牌落版中文口播稿与英文字幕译文 |
 
 ---
 

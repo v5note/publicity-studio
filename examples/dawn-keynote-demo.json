@@ -1,0 +1,90 @@
+{
+  "slug": "pulse-board-dawn",
+  "brand": {
+    "name": "PulseBoard",
+    "cnName": "脉搏看板",
+    "version": "v2.0.0",
+    "tagline": "研发交付里的每个瞬间，都值得看得清清楚楚。",
+    "badge": "免费开源 · MIT",
+    "url": "github.com/example/pulse-board",
+    "platforms": "macOS · Windows · Linux · Web",
+    "logo": ""
+  },
+  "video": {
+    "style": "dawn-keynote",
+    "duration": 24,
+    "bgm": "dawn",
+    "accent": "#ea580c",
+    "voiceover": {
+      "enabled": true,
+      "engine": "edge-tts",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+0%",
+      "bgmDuckDb": -14,
+      "subtitles": true,
+      "autoTiming": true
+    },
+    "hook": {
+      "dawnSlogan": "研发交付里的每个瞬间，<br><span class=\"muted\">都值得看得清清楚楚。</span>",
+      "narration": "研发交付里的每个瞬间，都值得看得清清楚楚。",
+      "narrationEn": "Every moment in engineering delivery deserves to be crystal clear."
+    },
+    "slides": [
+      {
+        "type": "terminal",
+        "tone": "light",
+        "termTitle": "pulse-board — setup",
+        "eyebrow": "ZERO-FRICTION SETUP",
+        "bigNum": "01",
+        "title": "一条命令，30 秒完成接入",
+        "sub": "自动发现 Git 仓库、流水线与监控数据源。",
+        "narration": "一条命令，三十秒自动完成仓库与流水线接入。",
+        "narrationEn": "One command connects your repos and pipelines in 30 seconds.",
+        "lines": [
+          "<span class=\"g\">$</span> npx pulse-board init",
+          "  <span class=\"m\">Detected 14 repos · GitHub Actions · Sentry</span>",
+          "<span class=\"g\">$</span> pulse-board up --port 3000",
+          "  <span class=\"y\">✓</span> Dashboard ready at http://localhost:3000"
+        ]
+      },
+      {
+        "type": "terminal",
+        "tone": "dark",
+        "chapter": {
+          "kicker": "NEW #1",
+          "title": "实时洞察",
+          "sub": "Real-time DORA & Release Telemetry",
+          "tags": "部署频率 · 前置时间 · 故障恢复 · 瓶颈定位",
+          "narration": "这一次，新增实时交付洞察引擎。",
+          "narrationEn": "New this time: the real-time delivery insights engine."
+        },
+        "termTitle": "pulse-board — dora",
+        "eyebrow": "MODULE 01 / 02",
+        "bigNum": "02",
+        "title": "交付瓶颈<br>自动定位到 PR",
+        "sub": "DORA Metrics & Bottleneck Trace",
+        "narration": "量化部署频率与恢复耗时，交付瓶颈自动定位到每一次提交。",
+        "narrationEn": "Quantify deploy frequency and MTTR, pinpointing bottlenecks down to the PR.",
+        "lines": [
+          "<span class=\"g\">$</span> pulse-board dora --last 7d",
+          "  <span class=\"c\">Deploy Freq</span>   4.2 / day   <span class=\"y\">+28%</span>",
+          "  <span class=\"c\">Lead Time</span>     38 min      <span class=\"y\">-41%</span>",
+          "  <span class=\"c\">MTTR</span>          11 min      <span class=\"y\">Elite</span>"
+        ]
+      }
+    ],
+    "finale": {
+      "statement": "从提交，到发布，<br>看见每一次交付的脉搏。",
+      "narration": "从提交，到发布，看见每一次交付的脉搏。",
+      "narrationEn": "From commit to release, see the pulse of every delivery.",
+      "endNarration": "PulseBoard，欢迎来体验。",
+      "endNarrationEn": "PulseBoard. Come take a look.",
+      "stats": [
+        { "value": "14+", "label": "数据源", "en": "integrations" },
+        { "value": "30s", "label": "极速接入", "en": "zero-config" },
+        { "value": "4", "label": "核心指标", "en": "DORA metrics" },
+        { "value": "100%", "label": "开源自托管", "en": "open source" }
+      ]
+    }
+  }
+}

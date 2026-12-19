@@ -31,15 +31,50 @@ HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 FPS = 30
 
-STYLES = ("pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow")
+STYLES = ("dawn-keynote", "clean-workflow", "dark-cinema", "pastel-island", "kinetic-editorial")
+BGM_CHOICES = ("dawn", "synthwave", "upbeat", "groove")
+STYLE_CATALOG: list[dict[str, str]] = [
+    {
+        "id": "dawn-keynote",
+        "name": "破晓发布会风",
+        "desc": "明暗交替 + 暖橙地平线光晕 + 章节卡片 + 双语毛玻璃口播字幕（适合旗舰发布/口播解说）",
+        "bgm": "dawn",
+    },
+    {
+        "id": "clean-workflow",
+        "name": "极简白工作流风",
+        "desc": "打字机开场 + 卡片总览推拉 + 拟真光标点击 + UI 微音效（适合效率工具/工作流演示）",
+        "bgm": "groove",
+    },
+    {
+        "id": "dark-cinema",
+        "name": "深色科技电影风",
+        "desc": "暗黑翠绿光晕 + 3D 透视浮窗 + 终端打字（适合开发者工具/AI 产品）",
+        "bgm": "synthwave",
+    },
+    {
+        "id": "pastel-island",
+        "name": "柔和灵动岛风",
+        "desc": "马卡龙柔和渐变 + 顶部黑色灵动岛字幕（适合消费级/轻盈效率 App）",
+        "bgm": "upbeat",
+    },
+    {
+        "id": "kinetic-editorial",
+        "name": "瑞士撞色杂志风",
+        "desc": "米白网格 + 粗黑描边 + 撞色 Bento 分屏（适合创意/开源/设计类项目）",
+        "bgm": "upbeat",
+    },
+]
 COVER_STYLES = ("xhs-viral", "xhs-clean", "dark-impact", "editorial-bold")
 DEFAULT_COVER_FOR_VIDEO_STYLE = {
+    "dawn-keynote": "dark-impact",
     "pastel-island": "xhs-clean",
     "dark-cinema": "dark-impact",
     "kinetic-editorial": "editorial-bold",
     "clean-workflow": "xhs-clean",
 }
 DEFAULT_BGM_FOR_STYLE = {
+    "dawn-keynote": "dawn",
     "pastel-island": "upbeat",
     "dark-cinema": "synthwave",
     "kinetic-editorial": "upbeat",
@@ -152,6 +187,12 @@ def run_check() -> int:
             checks[mod] = "MISSING"
             ok = False
 
+    try:
+        __import__("edge_tts")
+        checks["edge_tts"] = "ok (neural voiceover ready)"
+    except ImportError:
+        checks["edge_tts"] = "optional (pip install edge-tts; macOS 'say' fallback available)"
+
     for bin_name in ("ffmpeg", "ffprobe"):
         path = shutil.which(bin_name)
         checks[bin_name] = path if path else "MISSING"
@@ -219,6 +260,7 @@ async def _launch_browser(pw, extra_args: list[str] | None = None):
         "--allow-file-access-from-files",
         "--disable-web-security",
         "--force-color-profile=srgb",
+        "--window-size=1920,1920",
     ]
     if extra_args:
         args.extend(extra_args)
@@ -309,7 +351,7 @@ def prepare_clip_frames(cfg: dict, tmp_dir: Path, duration: float, style: str) -
 def prepare_bgm(bgm_spec: str, duration: float, base_dir: Path, tmp_dir: Path, sfx_events: list[dict] | None = None) -> Path:
     """Return a stereo 48kHz WAV of exact `duration` seconds, optionally mixed with UI micro-SFX."""
     out_wav = tmp_dir / "bgm.wav"
-    if bgm_spec in ("synthwave", "upbeat", "groove"):
+    if bgm_spec in BGM_CHOICES:
         from . import bgm as bgm_mod
 
         src_wav = tmp_dir / f"bgm_{bgm_spec}.wav"
@@ -317,6 +359,8 @@ def prepare_bgm(bgm_spec: str, duration: float, base_dir: Path, tmp_dir: Path, s
             bgm_mod.build_synthwave(src_wav)
         elif bgm_spec == "groove":
             bgm_mod.build_groove(src_wav)
+        elif bgm_spec == "dawn":
+            bgm_mod.build_dawn(src_wav)
         else:
             bgm_mod.build_upbeat(src_wav)
     else:
@@ -505,8 +549,12 @@ async def render_video(
     bgm: str | None,
     workers: int,
     stills: str | None,
+    voiceover: bool | None = None,
+    voice: str | None = None,
+    tts_engine: str | None = None,
 ) -> list[Path]:
     from playwright.async_api import async_playwright
+    from . import voiceover as vo_mod
 
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = cfg.get("slug", "promo")
@@ -518,12 +566,21 @@ async def render_video(
         bgm_choice = bgm or DEFAULT_BGM_FOR_STYLE.get(st, "synthwave")
         for asp in aspects:
             w, h = ASPECTS[asp]
-            opts = {"style": st, "w": w, "h": h, "duration": duration}
 
             if stills:
                 still_tmp = Path(tempfile.mkdtemp(prefix="publicity_still_"))
                 try:
+                    vo_plan = await vo_mod.build_voiceover_plan(
+                        cfg, st, duration, cfg_dir, still_tmp,
+                        force_enable=voiceover, voice_override=voice, engine_override=tts_engine,
+                    )
+                    eff_dur = vo_plan["duration"]
+                    opts = {"style": st, "w": w, "h": h, "duration": eff_dur}
                     sharp_cfg = _prepare_sharp_cfg(cfg, still_tmp, max_dim=max(w, h) + 320)
+                    if vo_plan["subtitles"]:
+                        sharp_cfg["_subtitles"] = vo_plan["subtitles"]
+                    if vo_plan["timings"]:
+                        sharp_cfg["_segmentTimings"] = vo_plan["timings"]
                     async with async_playwright() as pw:
                         browser = await _launch_browser(pw)
                         page = await browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
@@ -542,11 +599,30 @@ async def render_video(
 
             tmp_dir = Path(tempfile.mkdtemp(prefix="publicity_studio_"))
             try:
-                sfx_events = _collect_sfx_events(cfg, st, duration)
-                bgm_wav = prepare_bgm(bgm_choice, duration, cfg_dir, tmp_dir, sfx_events=sfx_events)
-                render_cfg = prepare_clip_frames(cfg, tmp_dir, duration, st)
+                vo_plan = await vo_mod.build_voiceover_plan(
+                    cfg, st, duration, cfg_dir, tmp_dir,
+                    force_enable=voiceover, voice_override=voice, engine_override=tts_engine,
+                )
+                eff_dur = vo_plan["duration"]
+                opts = {"style": st, "w": w, "h": h, "duration": eff_dur}
+
+                sfx_events = _collect_sfx_events(cfg, st, eff_dur)
+                audio_wav = prepare_bgm(bgm_choice, eff_dur, cfg_dir, tmp_dir, sfx_events=sfx_events)
+                if vo_plan["enabled"] and vo_plan["voiceover_wav"]:
+                    mixed_wav = tmp_dir / "bgm_vo_mix.wav"
+                    audio_wav = vo_mod.mix_voiceover_and_bgm(
+                        audio_wav, vo_plan["voiceover_wav"], mixed_wav, eff_dur,
+                        duck_db=vo_plan["bgm_duck_db"],
+                    )
+
+                render_cfg = prepare_clip_frames(cfg, tmp_dir, eff_dur, st)
                 render_cfg = _prepare_sharp_cfg(render_cfg, tmp_dir, max_dim=max(w, h) + 320)
-                total = int(round(duration * FPS))
+                if vo_plan["subtitles"]:
+                    render_cfg["_subtitles"] = vo_plan["subtitles"]
+                if vo_plan["timings"]:
+                    render_cfg["_segmentTimings"] = vo_plan["timings"]
+
+                total = int(round(eff_dur * FPS))
                 chunk = (total + workers - 1) // workers
                 segs: list[Path] = []
                 async with async_playwright() as pw:
@@ -562,24 +638,129 @@ async def render_video(
 
                 lst = tmp_dir / "concat.txt"
                 lst.write_text("".join(f"file '{p}'\n" for p in segs), encoding="utf-8")
-                bgm_tag = bgm_choice if bgm_choice in ("synthwave", "upbeat", "groove") else "custom"
-                out_mp4 = out_dir / f"{slug}-{int(round(duration))}s-{st}-{asp}-{bgm_tag}.mp4"
+                bgm_tag = bgm_choice if bgm_choice in BGM_CHOICES else "custom"
+                vo_tag = "-vo" if vo_plan["enabled"] else ""
+                out_mp4 = out_dir / f"{slug}-{int(round(eff_dur))}s-{st}-{asp}-{bgm_tag}{vo_tag}.mp4"
                 subprocess.run(
                     [
                         "ffmpeg", "-v", "error", "-y",
                         "-f", "concat", "-safe", "0", "-i", str(lst),
-                        "-i", str(bgm_wav),
+                        "-i", str(audio_wav),
                         "-map", "0:v", "-map", "1:a",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                        "-t", f"{duration:.3f}", "-movflags", "+faststart", str(out_mp4),
+                        "-t", f"{eff_dur:.3f}", "-movflags", "+faststart", str(out_mp4),
                     ],
                     check=True,
                 )
-                print(f"[video] {out_mp4} ({w}x{h}, {duration}s, {st}, bgm={bgm_tag})", flush=True)
+                print(
+                    f"[video] {out_mp4} ({w}x{h}, {eff_dur:.1f}s, {st}, bgm={bgm_tag}, voiceover={'on' if vo_plan['enabled'] else 'off'})",
+                    flush=True,
+                )
                 outputs.append(out_mp4)
             finally:
                 shutil.rmtree(tmp_dir, ignore_errors=True)
     return outputs
+
+
+def _prompt_choice(title: str, options: list[tuple[str, str]], default_idx: int = 0) -> str:
+    """Simple interactive numbered menu for terminal users (zero external dependencies)."""
+    print(f"\n\033[1m{title}\033[0m")
+    for idx, (val, label) in enumerate(options, 1):
+        mark = " \033[32m(默认)\033[0m" if idx - 1 == default_idx else ""
+        print(f"  [{idx}] {label}{mark}")
+    while True:
+        try:
+            raw = input(f"请选择 [1-{len(options)}] (直接回车选 {default_idx + 1}): ").strip()
+        except EOFError:
+            return options[default_idx][0]
+        if not raw:
+            return options[default_idx][0]
+        if raw.isdigit():
+            i = int(raw) - 1
+            if 0 <= i < len(options):
+                return options[i][0]
+        for val, _ in options:
+            if raw.lower() == val.lower():
+                return val
+        print(f"  请输入 1-{len(options)} 之间的数字或选项 ID。")
+
+
+def prompt_interactive_options(cfg: dict, args) -> dict:
+    """Interactive pre-render wizard allowing users to choose style, aspect, voiceover, and BGM."""
+    from . import voiceover as vo_mod
+
+    vcfg = cfg.get("video", {})
+    brand_name = cfg.get("brand", {}).get("name") or cfg.get("slug", "Product")
+    print(f"\n\033[1;36m✦ Publicity Studio 交互式渲染配置 — {brand_name}\033[0m")
+
+    # 1. Visual Style
+    style_opts = [(item["id"], f"{item['id']:<18} {item['name']} — {item['desc']}") for item in STYLE_CATALOG]
+    style_opts.append(("all", f"{'all':<18} 全部 5 种风格一次生成"))
+    cur_style = args.style or vcfg.get("style", "dawn-keynote")
+    default_style_idx = next((i for i, (v, _) in enumerate(style_opts) if v == cur_style), 0)
+    chosen_style = _prompt_choice("1. 请选择视频视觉风格：", style_opts, default_idx=default_style_idx)
+
+    # 2. Aspect Ratio
+    aspect_opts = [
+        ("landscape", "landscape (16:9 横屏 1920×1080 — 官网/B站/YouTube/公众号)"),
+        ("portrait", "portrait  (9:16 竖屏 1080×1920 — 抖音/视频号/小红书)"),
+        ("both", "both      (横屏 + 竖屏同时生成)"),
+    ]
+    default_asp_idx = next((i for i, (v, _) in enumerate(aspect_opts) if v == args.aspect), 0)
+    chosen_aspect = _prompt_choice("2. 请选择画幅比例：", aspect_opts, default_idx=default_asp_idx)
+
+    # 3. Voiceover & Voice
+    has_vo = vo_mod.has_voiceover_content(cfg)
+    vo_default_on = (args.voiceover is True) or (args.voiceover is None and (has_vo or chosen_style == "dawn-keynote"))
+    vo_opts = [
+        ("on", "开启口播配音 + 双语毛玻璃字幕 + BGM 自动闪避"),
+        ("off", "关闭口播（纯画面 + 音乐/音效）"),
+    ]
+    vo_choice = _prompt_choice("3. 是否开启 AI 口播配音与字幕：", vo_opts, default_idx=0 if vo_default_on else 1)
+    chosen_vo = vo_choice == "on"
+    chosen_voice = args.voice or (vcfg.get("voiceover") or {}).get("voice", "zh-CN-YunxiNeural")
+    chosen_engine = args.tts_engine or (vcfg.get("voiceover") or {}).get("engine", "edge-tts")
+    if chosen_vo:
+        voice_opts = [(v["id"], f"{v['id']:<22} {v['label']}") for v in vo_mod.RECOMMENDED_VOICES]
+        default_v_idx = next((i for i, (v, _) in enumerate(voice_opts) if v == chosen_voice), 0)
+        chosen_voice = _prompt_choice("4. 请选择口播音色：", voice_opts, default_idx=default_v_idx)
+        selected_meta = next((v for v in vo_mod.RECOMMENDED_VOICES if v["id"] == chosen_voice), None)
+        if selected_meta:
+            chosen_engine = selected_meta["engine"]
+
+    # 4. BGM
+    rec_bgm = DEFAULT_BGM_FOR_STYLE.get(chosen_style, "dawn") if chosen_style != "all" else "auto"
+    bgm_opts = [
+        ("auto", f"自动匹配风格默认配乐（当前推荐：{rec_bgm}）"),
+        ("dawn", "dawn      — 破晓环境钢琴 + 温暖铺底（最适合口播解说）"),
+        ("groove", "groove    — 现代律动 Funk（适合工作流演示）"),
+        ("synthwave", "synthwave — 深色科技合成器（适合暗黑电影风）"),
+        ("upbeat", "upbeat    — 轻快未来流行（适合灵动岛/杂志撞色）"),
+    ]
+    bgm_step = 5 if chosen_vo else 4
+    chosen_bgm_raw = _prompt_choice(f"{bgm_step}. 请选择背景音乐（BGM）：", bgm_opts, default_idx=0)
+    chosen_bgm = None if chosen_bgm_raw == "auto" else chosen_bgm_raw
+
+    print(
+        f"\n\033[1m确认渲染参数：\033[0m风格={chosen_style} | 画幅={chosen_aspect} | "
+        f"口播={'开启 (' + chosen_voice + ')' if chosen_vo else '关闭'} | BGM={chosen_bgm or rec_bgm}"
+    )
+    try:
+        go = input("确认开始渲染？[Y/n]: ").strip().lower()
+    except EOFError:
+        go = "y"
+    if go in ("n", "no"):
+        print("已取消渲染。")
+        sys.exit(0)
+
+    return {
+        "style": chosen_style,
+        "aspect": chosen_aspect,
+        "voiceover": chosen_vo,
+        "voice": chosen_voice if chosen_vo else None,
+        "tts_engine": chosen_engine if chosen_vo else None,
+        "bgm": chosen_bgm,
+    }
 
 
 def main(argv: list[str] | None = None):
@@ -591,6 +772,8 @@ def main(argv: list[str] | None = None):
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="Verify Python, Playwright, Chrome, ffmpeg, and numpy dependencies")
+    sub.add_parser("styles", help="List all built-in video styles with descriptions and default BGMs")
+    sub.add_parser("voices", help="List recommended Chinese & English voiceover voices")
 
     p_init = sub.add_parser("init", help="Create a starter JSON config for a new product")
     p_init.add_argument("output", help="Output JSON file path (e.g. my-app.json)")
@@ -615,26 +798,38 @@ def main(argv: list[str] | None = None):
     p_vid.add_argument("--out", default="./dist", help="Output directory")
     p_vid.add_argument(
         "--style",
-        choices=["pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow", "all"],
-        help="Override visual style (or 'all' to render all 4 styles)",
+        choices=[*STYLES, "all"],
+        help="Override visual style (or 'all' to render all 5 styles)",
     )
     p_vid.add_argument("--aspect", choices=["landscape", "portrait", "both"], default="landscape")
     p_vid.add_argument("--duration", type=float, help="Duration in seconds (default from config or 24)")
-    p_vid.add_argument("--bgm", help="Built-in 'synthwave' | 'upbeat' | 'groove' or path to MP3/WAV/MP4")
+    p_vid.add_argument("--bgm", help="Built-in 'dawn' | 'synthwave' | 'upbeat' | 'groove' or path to MP3/WAV/MP4")
     p_vid.add_argument("--workers", type=int, default=4, help="Parallel Chrome render workers")
     p_vid.add_argument("--stills", help="Comma-separated timestamps to render preview PNGs instead of MP4")
     p_vid.add_argument("--no-sfx", action="store_true", help="Disable synthesized UI micro-SFX (typewriter/click/whoosh)")
+    p_vid.add_argument("--voiceover", dest="voiceover", action="store_true", default=None, help="Enable AI voiceover narration + bilingual subtitles")
+    p_vid.add_argument("--no-voiceover", dest="voiceover", action="store_false", help="Disable voiceover narration")
+    p_vid.add_argument("--voice", help="TTS voice ID (e.g. zh-CN-YunxiNeural, zh-CN-XiaoxiaoNeural, Tingting)")
+    p_vid.add_argument("--tts-engine", choices=["edge-tts", "macos-say"], help="Voiceover TTS engine")
+    p_vid.add_argument("-i", "--interactive", action="store_true", help="Interactively choose style, aspect, voiceover, and BGM before rendering")
+    p_vid.add_argument("-y", "--yes", action="store_true", help="Skip interactive prompts and use config/CLI defaults")
 
     p_bgm = sub.add_parser("bgm", help="Generate standalone royalty-free 105-BPM background music")
-    p_bgm.add_argument("--style", choices=["synthwave", "upbeat", "groove"], default="synthwave")
+    p_bgm.add_argument("--style", choices=list(BGM_CHOICES), default="synthwave")
     p_bgm.add_argument("--duration", type=float, default=24.0)
     p_bgm.add_argument("--out", required=True, help="Output WAV path")
 
     p_all = sub.add_parser("all", help="Render both covers and video from config")
     p_all.add_argument("--config", required=True)
     p_all.add_argument("--out", default="./dist")
-    p_all.add_argument("--style", choices=["pastel-island", "dark-cinema", "kinetic-editorial", "clean-workflow", "all"])
+    p_all.add_argument("--style", choices=[*STYLES, "all"])
     p_all.add_argument("--no-sfx", action="store_true", help="Disable synthesized UI micro-SFX")
+    p_all.add_argument("--voiceover", dest="voiceover", action="store_true", default=None, help="Enable AI voiceover narration + bilingual subtitles")
+    p_all.add_argument("--no-voiceover", dest="voiceover", action="store_false", help="Disable voiceover narration")
+    p_all.add_argument("--voice", help="TTS voice ID (e.g. zh-CN-YunxiNeural)")
+    p_all.add_argument("--tts-engine", choices=["edge-tts", "macos-say"], help="Voiceover TTS engine")
+    p_all.add_argument("-i", "--interactive", action="store_true", help="Interactively choose style, aspect, voiceover, and BGM before rendering")
+    p_all.add_argument("-y", "--yes", action="store_true", help="Skip interactive prompts and use config/CLI defaults")
     p_all.add_argument(
         "--cover-style",
         choices=["xhs-viral", "xhs-clean", "dark-impact", "editorial-bold", "all"],
@@ -651,6 +846,15 @@ def main(argv: list[str] | None = None):
 
     if args.cmd == "check":
         sys.exit(run_check())
+
+    if args.cmd == "styles":
+        print(json.dumps(STYLE_CATALOG, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "voices":
+        from . import voiceover as vo_mod
+        print(json.dumps(vo_mod.RECOMMENDED_VOICES, ensure_ascii=False, indent=2))
+        return
 
     if args.cmd == "init":
         p = Path(args.output)
@@ -681,30 +885,42 @@ def main(argv: list[str] | None = None):
 
     if args.cmd == "cover":
         asyncio.run(render_covers(cfg, out_dir, args.mode, style=args.style, layout=args.layout))
-    elif args.cmd == "video":
-        chosen_style = args.style or vcfg.get("style", "dark-cinema")
-        chosen_bgm = args.bgm if args.bgm else (None if chosen_style == "all" else vcfg.get("bgm"))
+    elif args.cmd in ("video", "all"):
+        should_prompt = getattr(args, "interactive", False) or (
+            not getattr(args, "yes", False)
+            and args.style is None
+            and getattr(args, "stills", None) is None
+            and sys.stdin.isatty()
+        )
+        if should_prompt:
+            picked = prompt_interactive_options(cfg, args)
+            chosen_style = picked["style"]
+            chosen_aspect = picked["aspect"]
+            chosen_bgm = picked["bgm"]
+            chosen_vo = picked["voiceover"]
+            chosen_voice = picked["voice"]
+            chosen_engine = picked["tts_engine"]
+        else:
+            chosen_style = args.style or vcfg.get("style", "dark-cinema")
+            chosen_aspect = args.aspect
+            chosen_bgm = args.bgm if args.bgm else (None if chosen_style == "all" else vcfg.get("bgm"))
+            chosen_vo = args.voiceover
+            chosen_voice = args.voice
+            chosen_engine = args.tts_engine
+
+        if args.cmd == "all":
+            asyncio.run(render_covers(cfg, out_dir, args.cover_mode, style=args.cover_style, layout=args.cover_layout, video_style=chosen_style))
         asyncio.run(render_video(
             cfg, cfg_path.parent, out_dir,
             style=chosen_style,
-            aspect=args.aspect,
+            aspect=chosen_aspect,
             duration=args.duration or float(vcfg.get("duration", 24)),
             bgm=chosen_bgm,
             workers=args.workers,
-            stills=args.stills,
-        ))
-    elif args.cmd == "all":
-        chosen_style = args.style or vcfg.get("style", "dark-cinema")
-        chosen_bgm = args.bgm if args.bgm else (None if chosen_style == "all" else vcfg.get("bgm"))
-        asyncio.run(render_covers(cfg, out_dir, args.cover_mode, style=args.cover_style, layout=args.cover_layout, video_style=chosen_style))
-        asyncio.run(render_video(
-            cfg, cfg_path.parent, out_dir,
-            style=chosen_style,
-            aspect=args.aspect,
-            duration=args.duration or float(vcfg.get("duration", 24)),
-            bgm=chosen_bgm,
-            workers=args.workers,
-            stills=None,
+            stills=getattr(args, "stills", None),
+            voiceover=chosen_vo,
+            voice=chosen_voice,
+            tts_engine=chosen_engine,
         ))
 
 

@@ -292,7 +292,7 @@
   .term-bar { height: 46px; padding: 0 20px; background: #19211d; display: flex; align-items: center; gap: 9px; font: 600 15px "SF Mono", Menlo, monospace; color: #7fa38f; }
   .term-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; display: block; }
   .term-bar i:nth-child(2){background:#febc2e} .term-bar i:nth-child(3){background:#28c840}
-  .term-pre { padding: 32px 38px; font: 500 25px "SF Mono", Menlo, monospace; line-height: 1.85; white-space: pre-wrap; }
+  .term-pre { padding: 32px 38px; color: #e2e8f0; font: 500 25px "SF Mono", Menlo, monospace; line-height: 1.85; white-space: pre-wrap; }
   .term-pre .g { color: #52e0a1; } .term-pre .c { color: #38bdf8; } .term-pre .y { color: #f5b553; } .term-pre .m { color: #748c7e; }
 
   /* Shared Hook Center & Finale */
@@ -318,6 +318,184 @@
   #wm span { font: 700 19px -apple-system; }
   #wm .wver { font: 600 13px "SF Mono", Menlo, monospace; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(82,224,161,0.4); color: #52e0a1; }
   #curtain { position: absolute; inset: 0; background: #111; z-index: 60; transform: translateX(100%); pointer-events: none; }
+
+  /* ==================== THEME: DAWN KEYNOTE (明暗交替发布会口播风) ==================== */
+  .theme-dawn { color: #141416; --dawn-accent: #ea580c; --dawn-accent-soft: rgba(234, 88, 12, 0.16); }
+  .theme-dawn #bg { position: absolute; inset: 0; background: #f6f5f2; }
+  .theme-dawn .orb, .theme-dawn .grid-bg { display: none; }
+
+  .dawn-light-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 74% 46% at 50% 108%, rgba(234, 88, 12, 0.16), rgba(249, 115, 22, 0.05) 48%, transparent 74%),
+      linear-gradient(180deg, #faf9f7 0%, #f5f3ee 100%);
+  }
+  .dawn-light-bg.glow-br {
+    background:
+      radial-gradient(ellipse 58% 50% at 88% 100%, rgba(234, 88, 12, 0.22), rgba(249, 115, 22, 0.07) 45%, transparent 72%),
+      linear-gradient(180deg, #faf9f7 0%, #f5f3ee 100%);
+  }
+  .dawn-dark-bg {
+    position: absolute; inset: 0; background: #070709;
+  }
+  .dawn-horizon {
+    position: absolute; left: 50%; bottom: -160px; transform: translateX(-50%);
+    width: 720px; height: 420px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 58%, rgba(234, 88, 12, 0.52) 0%, rgba(194, 65, 12, 0.22) 38%, rgba(124, 45, 18, 0.06) 62%, transparent 75%);
+    filter: blur(28px); pointer-events: none;
+  }
+  .portrait .dawn-horizon { width: 580px; height: 360px; bottom: -130px; }
+
+  /* Dawn Intro */
+  .dawn-intro {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 80px;
+  }
+  .dawn-brand-row { display: flex; align-items: center; gap: 20px; }
+  .dawn-logo-mark {
+    width: 68px; height: 68px; border-radius: 16px; background: #fff; padding: 8px;
+    box-shadow: 0 10px 30px rgba(15, 15, 20, 0.08); border: 1px solid rgba(0,0,0,0.06);
+  }
+  .dawn-logo-mark img { width: 100%; height: 100%; object-fit: contain; }
+  .dawn-logo-bars { display: flex; flex-direction: column; gap: 7px; }
+  .dawn-logo-bars span { display: block; height: 10px; border-radius: 99px; }
+  .dawn-logo-bars .b1 { width: 42px; background: #141416; }
+  .dawn-logo-bars .b2 { width: 28px; background: var(--dawn-accent); margin-left: 14px; }
+  .dawn-wordmark { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; color: #141416; }
+  .portrait .dawn-wordmark { font-size: 56px; }
+  .dawn-intro-slogan {
+    margin-top: 34px; font-size: 34px; font-weight: 500; line-height: 1.55;
+    color: #202026; letter-spacing: 0.01em; max-width: 900px;
+  }
+  .dawn-intro-slogan .muted { color: #8c8c94; font-weight: 400; }
+  .portrait .dawn-intro-slogan { font-size: 32px; }
+
+  /* Dawn Chapter Interstitial Card */
+  .dawn-chapter-inner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 80px 80px 140px;
+    color: #fff;
+  }
+  .dawn-ch-kicker {
+    font: 600 18px "SF Mono", Menlo, monospace; letter-spacing: 0.22em;
+    color: var(--dawn-accent); text-transform: uppercase; margin-bottom: 18px;
+  }
+  .dawn-ch-title { font-size: 92px; font-weight: 700; letter-spacing: -0.02em; color: #ffffff; line-height: 1.12; }
+  .portrait .dawn-ch-title { font-size: 74px; }
+  .dawn-ch-sub { margin-top: 22px; font-size: 22px; color: rgba(255,255,255,0.56); font-weight: 400; }
+  .dawn-ch-tags { margin-top: 10px; font-size: 18px; color: rgba(255,255,255,0.34); letter-spacing: 0.08em; }
+
+  /* Dawn Light Showcase */
+  .dawn-light-stage {
+    position: absolute; left: 108px; right: 108px; top: 68px; bottom: 136px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portrait .dawn-light-stage { left: 36px; right: 36px; top: 150px; bottom: 210px; }
+  .dawn-win-light {
+    width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: #ffffff;
+    border: 1px solid rgba(15, 15, 20, 0.09);
+    box-shadow: 0 38px 100px rgba(15, 15, 20, 0.13), 0 8px 24px rgba(15, 15, 20, 0.06);
+    display: flex; flex-direction: column;
+  }
+  .portrait .dawn-win-light { height: auto; max-height: 82%; }
+  .dawn-win-bar {
+    height: 36px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; flex: none;
+    background: #f5f5f7; border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .dawn-win-dark .dawn-win-bar {
+    background: #141418; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .dawn-win-dots { display: flex; gap: 7px; }
+  .dawn-win-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; background: rgba(128,128,136,0.35); }
+  .dawn-win-url { font: 500 13px "SF Mono", Menlo, monospace; color: rgba(128,128,136,0.78); }
+  .dawn-win-light .media-wrap, .dawn-win-dark .media-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  .dawn-win-light .media-wrap img, .dawn-win-dark .media-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 0 0; }
+  .dawn-win-light .media-wrap img.scroll-img, .dawn-win-dark .media-wrap img.scroll-img { width: 100%; height: auto; min-height: 100%; object-fit: unset; }
+  .portrait .dawn-win-light .media-wrap img:not(.scroll-img),
+  .portrait .dawn-win-dark .media-wrap img:not(.scroll-img) { width: 100%; height: auto; object-fit: contain; }
+
+  /* Dawn Dark Split-Deck Showcase (Left label + Right floating dark window) */
+  .dawn-split-stage {
+    position: absolute; left: 88px; right: 88px; top: 76px; bottom: 136px;
+    display: grid; grid-template-columns: 330px 1fr; gap: 52px; align-items: center;
+  }
+  .portrait .dawn-split-stage {
+    left: 36px; right: 36px; top: 130px; bottom: 200px;
+    grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 32px; align-content: center;
+  }
+  .dawn-split-meta { color: #ffffff; }
+  .dawn-split-kicker {
+    font: 600 16px "SF Mono", Menlo, monospace; letter-spacing: 0.16em;
+    color: var(--dawn-accent); margin-bottom: 14px; text-transform: uppercase;
+  }
+  .dawn-split-title { font-size: 46px; font-weight: 700; line-height: 1.24; letter-spacing: -0.015em; color: #f8f8fa; }
+  .portrait .dawn-split-title { font-size: 42px; }
+  .dawn-split-sub { margin-top: 14px; font-size: 19px; line-height: 1.55; color: rgba(255,255,255,0.50); font-weight: 400; }
+  .dawn-win-dark {
+    width: 100%; height: 100%; max-height: 760px; border-radius: 16px; overflow: hidden; background: #101014;
+    border: 1px solid rgba(255,255,255,0.11);
+    box-shadow: 0 46px 120px rgba(0,0,0,0.82), 0 0 0 1px rgba(255,255,255,0.04);
+    display: flex; flex-direction: column;
+  }
+  .portrait .dawn-win-dark { height: auto; max-height: 100%; }
+
+  /* Dawn Poetic Statement Interlude */
+  .dawn-stmt-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 90% 24% at 50% 56%, rgba(255, 255, 255, 0.14), rgba(234, 88, 12, 0.06) 45%, transparent 72%),
+      linear-gradient(180deg, #0b0c0e 0%, #1d1e22 48%, #26272b 58%, #131417 72%, #070709 100%);
+  }
+  .dawn-stmt-inner {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 80px 120px 130px; color: #ffffff;
+  }
+  .dawn-stmt-txt {
+    font-size: 76px; font-weight: 600; line-height: 1.38; letter-spacing: 0.03em;
+    text-shadow: 0 10px 40px rgba(0,0,0,0.45);
+  }
+  .portrait .dawn-stmt-txt { font-size: 58px; }
+
+  /* Dawn Outro & Stats */
+  .dawn-end-inner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 80px 80px 130px;
+  }
+  .dawn-stats-row {
+    display: flex; align-items: flex-start; justify-content: center; gap: 68px;
+    margin-top: 52px; flex-wrap: wrap;
+  }
+  .portrait .dawn-stats-row { gap: 38px; margin-top: 44px; }
+  .dawn-stat { text-align: center; min-width: 110px; }
+  .dawn-stat-val { font-size: 56px; font-weight: 700; color: var(--dawn-accent); line-height: 1.05; letter-spacing: -0.02em; }
+  .dawn-stat-lbl { margin-top: 8px; font-size: 20px; font-weight: 600; color: #1c1c22; }
+  .dawn-stat-en { margin-top: 3px; font-size: 13px; color: #8c8c94; font-family: "SF Mono", Menlo, monospace; }
+  .dawn-end-pills {
+    margin-top: 44px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center;
+  }
+  .dawn-end-pill {
+    padding: 10px 22px; border-radius: 999px; background: #141418; color: #f5f5f7;
+    font: 600 18px "SF Mono", Menlo, monospace; letter-spacing: 0.01em;
+  }
+  .dawn-end-pill.ghost {
+    background: transparent; color: #52525b; border: 1px solid rgba(0,0,0,0.14);
+  }
+
+  /* ==================== GLOBAL BILINGUAL FROSTED SUBTITLE PILL ==================== */
+  #subPill {
+    position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+    z-index: 55; display: block; opacity: 0; visibility: hidden; text-align: center; max-width: 76%;
+    padding: 13px 28px 14px; border-radius: 12px;
+    background: rgba(18, 18, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+  }
+  .portrait #subPill { bottom: 92px; max-width: 88%; padding: 15px 24px; }
+  #subZh { font-size: 23px; font-weight: 500; color: #ffffff; line-height: 1.4; letter-spacing: 0.01em; }
+  .portrait #subZh { font-size: 28px; }
+  #subEn { font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, 0.62); margin-top: 4px; line-height: 1.35; }
+  .portrait #subEn { font-size: 17px; }
 </style>
 </head>
 <body>
@@ -335,6 +513,7 @@
   <div id="world"></div>
   <div id="pill"><div class="pic"><img id="pillLogo"></div><div id="pillTx"></div></div>
   <div id="hud"><div class="bar-accent"></div><div><div class="idx" id="hIdx"></div><div class="ttl" id="hTtl"></div></div><div class="ptrk"><div class="pfill" id="hProg"></div></div></div>
+  <div id="subPill"><div id="subZh"></div><div id="subEn"></div></div>
   <div id="curtain"></div>
 </div>
 
@@ -509,10 +688,14 @@ window.initVideo = async function(cfg, opts) {
     STYLE === 'pastel-island' ? 'theme-pastel'
     : STYLE === 'kinetic-editorial' ? 'theme-editorial'
     : STYLE === 'clean-workflow' ? 'theme-workflow'
+    : STYLE === 'dawn-keynote' ? 'theme-dawn'
     : 'theme-dark';
   stage.className = `${themeCls} ${P ? 'portrait' : 'landscape'}`;
   if (cfg.video?.accent && STYLE === 'clean-workflow') {
     stage.style.setProperty('--wf-accent', cfg.video.accent);
+  }
+  if (cfg.video?.accent && STYLE === 'dawn-keynote') {
+    stage.style.setProperty('--dawn-accent', cfg.video.accent);
   }
 
   const o1 = document.getElementById('o1'), o2 = document.getElementById('o2');
@@ -537,10 +720,11 @@ window.initVideo = async function(cfg, opts) {
   if (STYLE === 'kinetic-editorial') document.getElementById('topbar').style.display = 'flex';
 
   const sc = DUR / 24.0;
-  const tHookEnd = 3.43 * sc;
+  const tm = cfg._segmentTimings || null;
+  const tHookEnd = tm?.hook ? tm.hook.t1 : 3.43 * sc;
   const tBodyEnd = (STYLE === 'clean-workflow' ? 20.60 : 18.60) * sc;
   const tFin = 19.25 * sc;
-  const tEndStart = (STYLE === 'clean-workflow' ? 20.60 : 21.30) * sc;
+  const tEndStart = tm?.end ? tm.end.t0 : (STYLE === 'clean-workflow' ? 20.60 : 21.30) * sc;
   const slides = v.slides || [];
   const slideDur = (tBodyEnd - tHookEnd) / Math.max(1, slides.length);
 
@@ -561,9 +745,22 @@ window.initVideo = async function(cfg, opts) {
   const hookEl = el('div', 'scene', world);
   const hk = v.hook || {};
   const hkItems = (hk.items || []).slice(0, 6);
-  const useTypewriter = STYLE === 'clean-workflow' || hk.mode === 'typewriter';
+  const useTypewriter = STYLE === 'clean-workflow' || (hk.mode === 'typewriter' && STYLE !== 'dawn-keynote');
+  const hookT0 = tm?.hook ? tm.hook.t0 : 0;
+  const hookT1 = tm?.hook ? tm.hook.t1 : tHookEnd;
 
-  if (useTypewriter) {
+  if (STYLE === 'dawn-keynote') {
+    const sloganHtml = hk.dawnSlogan || (b.tagline ? `${b.tagline}` : (hk.title || ''));
+    const logoMark = logo
+      ? `<div class="dawn-logo-mark"><img src="${logo}" /></div>`
+      : `<div class="dawn-logo-bars"><span class="b1"></span><span class="b2"></span></div>`;
+    hookEl.innerHTML = `<div class="dawn-light-bg"></div>
+      <div class="dawn-intro" id="dawnIntro">
+        <div class="dawn-brand-row" id="dawnBrandRow">${logoMark}<div class="dawn-wordmark">${b.name || 'Product'}</div></div>
+        ${sloganHtml ? `<div class="dawn-intro-slogan" id="dawnSlogan">${sloganHtml}</div>` : ''}
+      </div>`;
+    TIMELINE.push({ kind: 'hook', mode: 'dawn', t0: hookT0, t1: hookT1, el: hookEl, lbl: '00 / INTRO', cap: '' });
+  } else if (useTypewriter) {
     const twText = hk.typewriterText || b.tagline || stripTags(hk.title) || 'Built for modern workflows';
     hookEl.innerHTML = `<div class="tw-box" id="twBox">
       <div class="tw-brand">
@@ -572,7 +769,7 @@ window.initVideo = async function(cfg, opts) {
       </div>
       <div class="tw-line"><span id="twTyped"></span><span class="tw-caret" id="twCaret"></span></div>
     </div>`;
-    TIMELINE.push({ kind: 'hook', mode: 'typewriter', twText, t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / INTRO', cap: '' });
+    TIMELINE.push({ kind: 'hook', mode: 'typewriter', twText, t0: hookT0, t1: hookT1, el: hookEl, lbl: '00 / INTRO', cap: '' });
   } else if (STYLE === 'kinetic-editorial') {
     hookEl.innerHTML = `<div style="position:absolute;inset:110px 48px 48px;display:flex;flex-direction:column;justify-content:center">
       <div id="hkBig" style="font-size:${P?88:124}px;font-weight:900;line-height:1.08;letter-spacing:-0.03em">${hk.titleEditorial || hk.title || b.name}</div>
@@ -580,7 +777,7 @@ window.initVideo = async function(cfg, opts) {
         ${hkItems.map((it, i) => `<div class="hstk" style="padding:13px 22px;border:2.5px solid #111;border-radius:12px;font:700 ${P?22:25}px 'SF Mono',Menlo,monospace;background:${['#fde68a','#bfdbfe','#fecaca','#fff'][i%4]};box-shadow:6px 6px 0 #111">${it.label}</div>`).join('')}
       </div>
     </div>`;
-    TIMELINE.push({ kind: 'hook', mode: 'editorial', t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
+    TIMELINE.push({ kind: 'hook', mode: 'editorial', t0: hookT0, t1: hookT1, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
   } else {
     const coords = P
       ? [[.06,.22],[.52,.24],[.05,.46],[.52,.48],[.08,.70],[.50,.72]]
@@ -593,7 +790,7 @@ window.initVideo = async function(cfg, opts) {
       const c = el('div', 'hcard', hookEl, `<span>${it.label}</span><span class="htag">${it.tag || ''}</span>`);
       c._x = coords[i][0] * W; c._y = coords[i][1] * H;
     });
-    TIMELINE.push({ kind: 'hook', mode: 'cards', t0: 0, t1: tHookEnd, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
+    TIMELINE.push({ kind: 'hook', mode: 'cards', t0: hookT0, t1: hookT1, el: hookEl, lbl: '00 / THE PROBLEM', cap: hk.caption || hk.title || '' });
   }
 
   // 2. Slide scenes
@@ -626,10 +823,71 @@ window.initVideo = async function(cfg, opts) {
   };
 
   slides.forEach((sl, idx) => {
-    const sEl = el('div', 'scene', world);
-    const t0 = tHookEnd + idx * slideDur, t1 = t0 + slideDur;
+    const slTm = tm?.slides?.[idx] || null;
     const numStr = String(idx + 1).padStart(2, '0');
     const idxLbl = `${numStr} / ${String(slides.length).padStart(2, '0')}`;
+
+    // Optional Dark Dawn Chapter Interstitial Card (for dawn-keynote)
+    if (STYLE === 'dawn-keynote' && sl.chapter) {
+      const ch = sl.chapter;
+      const chEl = el('div', 'scene', world);
+      chEl.innerHTML = `<div class="dawn-dark-bg"><div class="dawn-horizon"></div></div>
+        <div class="dawn-chapter-inner">
+          ${ch.kicker ? `<div class="dawn-ch-kicker">${ch.kicker}</div>` : ''}
+          <div class="dawn-ch-title">${ch.title || sl.eyebrow || numStr}</div>
+          ${ch.sub ? `<div class="dawn-ch-sub">${ch.sub}</div>` : ''}
+          ${ch.tags ? `<div class="dawn-ch-tags">${ch.tags}</div>` : ''}
+        </div>`;
+      const defaultChT0 = tHookEnd + idx * slideDur;
+      const defaultChDur = Math.min(2.2, slideDur * 0.35);
+      const chT0 = slTm?.chapter ? slTm.chapter.t0 : defaultChT0;
+      const chT1 = slTm?.chapter ? slTm.chapter.t1 : (defaultChT0 + defaultChDur);
+      TIMELINE.push({ kind: 'chapter', t0: chT0, t1: chT1, el: chEl });
+    }
+
+    const sEl = el('div', 'scene', world);
+    const defaultT0 = tHookEnd + idx * slideDur + (STYLE === 'dawn-keynote' && sl.chapter ? Math.min(2.2, slideDur * 0.35) : 0);
+    const defaultT1 = tHookEnd + (idx + 1) * slideDur;
+    const t0 = slTm?.t0 != null ? slTm.t0 : defaultT0;
+    const t1 = slTm?.t1 != null ? slTm.t1 : defaultT1;
+
+    if (STYLE === 'dawn-keynote') {
+      const tone = sl.tone || (idx === 0 ? 'light' : 'dark');
+      const winUrl = sl.termTitle || b.url || `${(b.name || 'app').toLowerCase()}.app`;
+      if (tone === 'light') {
+        sEl.innerHTML = `<div class="dawn-light-bg"></div>
+          <div class="dawn-light-stage">
+            <div class="dawn-win-light">
+              <div class="dawn-win-bar">
+                <div class="dawn-win-dots"><i></i><i></i><i></i></div>
+                <div class="dawn-win-url">${winUrl}</div>
+                <div style="width:44px"></div>
+              </div>
+              ${buildMediaHtml(sl, P)}
+            </div>
+          </div>`;
+      } else {
+        const kicker = sl.eyebrow || `FEATURE ${idxLbl}`;
+        sEl.innerHTML = `<div class="dawn-dark-bg"><div class="dawn-horizon" style="opacity:0.42"></div></div>
+          <div class="dawn-split-stage">
+            <div class="dawn-split-meta">
+              <div class="dawn-split-kicker">${kicker}</div>
+              <div class="dawn-split-title">${sl.title || ''}</div>
+              ${sl.sub ? `<div class="dawn-split-sub">${sl.sub}</div>` : ''}
+            </div>
+            <div class="dawn-win-dark">
+              <div class="dawn-win-bar">
+                <div class="dawn-win-dots"><i></i><i></i><i></i></div>
+                <div class="dawn-win-url">${winUrl}</div>
+                <div style="width:44px"></div>
+              </div>
+              ${buildMediaHtml(sl, P)}
+            </div>
+          </div>`;
+      }
+      TIMELINE.push({ kind: 'slide', tone, sl, idx, idxLbl, t0, t1, el: sEl, lbl: `${numStr} / ${stripTags(sl.eyebrow || sl.title)}`, cap: sl.caption || sl.title || '' });
+      return;
+    }
 
     if (STYLE === 'clean-workflow') {
       const winTitle = sl.termTitle || sl.eyebrow || `${b.name || 'App'} · ${stripTags(sl.title)}`;
@@ -678,28 +936,64 @@ window.initVideo = async function(cfg, opts) {
   if (STYLE !== 'clean-workflow') {
     const finEl = el('div', 'scene', world);
     const fin = v.finale || {};
-    if (STYLE === 'kinetic-editorial') {
+    const finT0 = tm?.finale ? tm.finale.t0 : (STYLE === 'kinetic-editorial' ? tBodyEnd : (STYLE === 'dawn-keynote' ? tBodyEnd : tFin - 0.1));
+    const finT1 = tm?.finale ? tm.finale.t1 : tEndStart;
+    if (STYLE === 'dawn-keynote') {
+      finEl.innerHTML = `<div class="dawn-stmt-bg"></div>
+        <div class="dawn-stmt-inner" id="dawnStmt"><div class="dawn-stmt-txt">${fin.statement || b.tagline || b.name}</div></div>`;
+    } else if (STYLE === 'kinetic-editorial') {
       finEl.innerHTML = `<div class="center-box" id="flStage"><div id="flWord" style="font-size:${P?104:156}px;font-weight:900;letter-spacing:-0.03em"></div></div>`;
     } else {
       finEl.innerHTML = `<div class="center-box" id="stmtBox"><div class="stmt-txt">${fin.statement || b.tagline || b.name}</div></div>`;
     }
-    TIMELINE.push({ kind: 'finale', t0: STYLE === 'kinetic-editorial' ? tBodyEnd : tFin - 0.1, t1: tEndStart, el: finEl, fin });
+    TIMELINE.push({ kind: 'finale', t0: finT0, t1: finT1, el: finEl, fin });
   }
 
   // 4. End Card
   const endEl = el('div', 'scene', world);
-  const endStyle = STYLE === 'kinetic-editorial' ? 'position:absolute;inset:48px;border:3px solid #111;border-radius:28px;background:#f5f1e8;box-shadow:14px 14px 0 #111;' : '';
-  endEl.innerHTML = `<div class="center-box" id="endBox" style="${endStyle}">
-    ${logo ? `<div class="end-logo"><img src="${logo}"></div>` : ''}
-    <div class="end-name">${b.name || ''}<span>${b.cnName || ''}</span></div>
-    <div class="end-sub">${b.tagline || ''} ${b.badge ? `<span class="end-badge">${b.badge}</span>` : ''}</div>
-    ${b.url ? `<div class="end-url">${b.url}</div>` : ''}
-    ${b.platforms ? `<div class="end-plat">${b.platforms}</div>` : ''}
-  </div>`;
-  TIMELINE.push({ kind: 'end', t0: tEndStart, t1: DUR + 0.5, el: endEl });
+  const endT0 = tm?.end ? tm.end.t0 : tEndStart;
+  const endT1 = tm?.end ? tm.end.t1 + 0.5 : DUR + 0.5;
+  if (STYLE === 'dawn-keynote') {
+    const fin = v.finale || {};
+    const stats = fin.stats || [];
+    const logoMark = logo
+      ? `<div class="dawn-logo-mark"><img src="${logo}" /></div>`
+      : `<div class="dawn-logo-bars"><span class="b1"></span><span class="b2"></span></div>`;
+    const statsHtml = stats.length
+      ? `<div class="dawn-stats-row">${stats.map(st => `<div class="dawn-stat">
+          <div class="dawn-stat-val">${st.value}</div>
+          <div class="dawn-stat-lbl">${st.label || ''}</div>
+          ${st.en ? `<div class="dawn-stat-en">${st.en}</div>` : ''}
+        </div>`).join('')}</div>`
+      : `<div class="dawn-intro-slogan" style="margin-top:26px">${b.tagline || ''}</div>`;
+    const pillsHtml = (b.url || b.badge || b.platforms)
+      ? `<div class="dawn-end-pills">
+          ${b.url ? `<div class="dawn-end-pill">${b.url}</div>` : ''}
+          ${b.badge ? `<div class="dawn-end-pill ghost">${b.badge}</div>` : ''}
+          ${!b.url && b.platforms ? `<div class="dawn-end-pill ghost">${b.platforms}</div>` : ''}
+        </div>`
+      : '';
+    endEl.innerHTML = `<div class="dawn-light-bg glow-br"></div>
+      <div class="dawn-end-inner" id="endBox">
+        <div class="dawn-brand-row">${logoMark}<div class="dawn-wordmark">${b.name || ''}</div></div>
+        ${statsHtml}
+        ${pillsHtml}
+      </div>`;
+  } else {
+    const endStyle = STYLE === 'kinetic-editorial' ? 'position:absolute;inset:48px;border:3px solid #111;border-radius:28px;background:#f5f1e8;box-shadow:14px 14px 0 #111;' : '';
+    endEl.innerHTML = `<div class="center-box" id="endBox" style="${endStyle}">
+      ${logo ? `<div class="end-logo"><img src="${logo}"></div>` : ''}
+      <div class="end-name">${b.name || ''}<span>${b.cnName || ''}</span></div>
+      <div class="end-sub">${b.tagline || ''} ${b.badge ? `<span class="end-badge">${b.badge}</span>` : ''}</div>
+      ${b.url ? `<div class="end-url">${b.url}</div>` : ''}
+      ${b.platforms ? `<div class="end-plat">${b.platforms}</div>` : ''}
+    </div>`;
+  }
+  TIMELINE.push({ kind: 'end', t0: endT0, t1: endT1, el: endEl });
 
   await document.fonts.ready;
   await Promise.all([...document.images].filter(i => i.src).map(i => i.decode().catch(() => {})));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   return true;
 };
 
@@ -731,8 +1025,30 @@ window.renderAt = async function(t) {
     const fin = eo5(prog(u, 0, 0.36)), fout = eo(prog(t, s.t1 - 0.22, 0.22));
     if (s.lbl && STYLE === 'kinetic-editorial') document.getElementById('tbSec').textContent = s.lbl;
 
-    if (s.kind === 'hook') {
-      if (s.mode === 'typewriter') {
+    if (s.kind === 'chapter') {
+      const inner = s.el.querySelector('.dawn-chapter-inner');
+      const hor = s.el.querySelector('.dawn-horizon');
+      const fadeIn = eo5(prog(u, 0, 0.42));
+      const fadeOut = eo(prog(t, s.t1 - 0.28, 0.28));
+      inner.style.opacity = (fadeIn * (1 - fadeOut)).toFixed(3);
+      inner.style.transform = `translateY(${lerp(22, 0, fadeIn).toFixed(1)}px) scale(${lerp(0.96, 1.0, fadeIn).toFixed(4)})`;
+      if (hor) hor.style.opacity = (lerp(0.3, 1.0, fadeIn) * (1 - fadeOut)).toFixed(3);
+    } else if (s.kind === 'hook') {
+      if (s.mode === 'dawn') {
+        const brandRow = document.getElementById('dawnBrandRow');
+        const slogan = document.getElementById('dawnSlogan');
+        const bIn = eo5(prog(u, 0.05, 0.55));
+        const sIn = eo5(prog(u, Math.min(0.95, D * 0.30), 0.60));
+        const fadeOut = eo(prog(t, s.t1 - 0.30, 0.30));
+        if (brandRow) {
+          brandRow.style.opacity = (bIn * (1 - fadeOut)).toFixed(3);
+          brandRow.style.transform = `translateY(${lerp(18, 0, bIn) - lerp(0, 8, sIn)}px)`;
+        }
+        if (slogan) {
+          slogan.style.opacity = (sIn * (1 - fadeOut)).toFixed(3);
+          slogan.style.transform = `translateY(${lerp(20, 0, sIn)}px)`;
+        }
+      } else if (s.mode === 'typewriter') {
         const box = document.getElementById('twBox');
         const typed = document.getElementById('twTyped');
         const caret = document.getElementById('twCaret');
@@ -771,7 +1087,27 @@ window.renderAt = async function(t) {
       }
     } else if (s.kind === 'slide') {
       const dir = s.idx % 2 === 0 ? 1 : -1;
-      if (STYLE === 'clean-workflow') {
+      if (STYLE === 'dawn-keynote') {
+        const fadeIn = eo5(prog(u, 0, 0.42));
+        const fadeOut = eo(prog(t, s.t1 - 0.25, 0.25));
+        const win = s.el.querySelector('.dawn-win-light, .dawn-win-dark');
+        const meta = s.el.querySelector('.dawn-split-meta');
+        if (meta) {
+          meta.style.opacity = (fadeIn * (1 - fadeOut)).toFixed(3);
+          meta.style.transform = `translateY(${lerp(22, 0, fadeIn).toFixed(1)}px)`;
+        }
+        if (win) {
+          win.style.opacity = (fadeIn * (1 - fadeOut)).toFixed(3);
+          win.style.transform = `translateY(${lerp(26, 0, fadeIn).toFixed(1)}px) scale(${lerp(0.97, 1.0, fadeIn).toFixed(4)})`;
+        }
+        if (s.sl.type === 'terminal') {
+          const lines = s.sl.lines || [];
+          const shown = Math.min(lines.length, Math.floor((u / (D * 0.84)) * lines.length) + 1);
+          s.el.querySelector('.term-pre').innerHTML = lines.slice(0, shown).join('\n');
+        } else {
+          applyMediaMotion(s.el, s.sl, u, D, dir);
+        }
+      } else if (STYLE === 'clean-workflow') {
         // Overview -> Zoom-In -> Detail (with Top Stepper + Auto-Fade Callout) -> Zoom-Out
         const ovDur = Math.min(1.05, D * 0.24);
         const zoomDur = Math.min(0.45, D * 0.10);
@@ -858,7 +1194,13 @@ window.renderAt = async function(t) {
         }
       }
     } else if (s.kind === 'finale') {
-      if (STYLE === 'kinetic-editorial') {
+      if (STYLE === 'dawn-keynote') {
+        const ds = document.getElementById('dawnStmt');
+        const fadeIn = eo5(prog(u, 0, 0.55));
+        const fadeOut = eo(prog(t, s.t1 - 0.35, 0.35));
+        ds.style.opacity = (fadeIn * (1 - fadeOut)).toFixed(3);
+        ds.style.transform = `scale(${lerp(0.95, 1.03, eio(u / D)).toFixed(4)})`;
+      } else if (STYLE === 'kinetic-editorial') {
         const words = s.fin.flashWords || ['FAST', 'CLEAN', 'SIMPLE', CFG.brand?.name || 'GO'];
         const pal = [['#2563eb','#fff'],['#f59e0b','#111'],['#e53e30','#fff'],['#111','#f5f1e8']];
         const fi = Math.min(words.length - 1, Math.floor((u / D) * words.length));
@@ -895,6 +1237,32 @@ window.renderAt = async function(t) {
       hud.style.opacity = activeCap.a;
       hud.style.transform = `translateY(${(1 - activeCap.a) * 16}px)`;
     }
+  }
+
+  // Update Bilingual Frosted Subtitle Pill (driven by voiceover cues)
+  const subPill = document.getElementById('subPill');
+  const subs = CFG._subtitles || [];
+  let activeSub = null;
+  for (const cue of subs) {
+    if (t >= cue.start && t <= cue.end) {
+      activeSub = cue;
+      break;
+    }
+  }
+  if (activeSub && (activeSub.zh || activeSub.en)) {
+    const fadeIn = eo5(prog(t, activeSub.start, 0.16));
+    const fadeOut = eo(prog(t, activeSub.end - 0.16, 0.16));
+    const op = clamp(fadeIn * (1 - fadeOut));
+    subPill.style.visibility = op > 0.01 ? 'visible' : 'hidden';
+    subPill.style.opacity = op.toFixed(3);
+    subPill.style.transform = `translateX(-50%) translateY(${lerp(8, 0, fadeIn).toFixed(1)}px)`;
+    document.getElementById('subZh').textContent = activeSub.zh || '';
+    const enNode = document.getElementById('subEn');
+    enNode.textContent = activeSub.en || '';
+    enNode.style.display = activeSub.en ? 'block' : 'none';
+  } else {
+    subPill.style.visibility = 'hidden';
+    subPill.style.opacity = '0';
   }
 
   // Wait for any newly swapped clip frame image to finish decoding

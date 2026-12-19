@@ -579,6 +579,65 @@ def build_groove(out_path: Path):
 
 
 # ========================================================================
+# TRACK 4: Dawn Ambient Keynote (for Dawn Keynote + Voiceover)
+# Key: D major / B minor (Dmaj9 -> Bm9 -> Gmaj9 -> Asus4/A)
+# Warm cinematic felt-piano / Rhodes + airy horizon pad + soft pulse
+# ========================================================================
+def build_dawn(out_path: Path):
+    mel = np.zeros((N, 2))
+    drums = np.zeros((N, 2))
+
+    chords = [
+        ([50, 57, 61, 64, 66], 38),  # Dmaj9
+        ([47, 54, 57, 61, 66], 35),  # Bm9
+        ([43, 50, 54, 57, 62], 43),  # Gmaj9
+        ([45, 52, 55, 57, 61], 45),  # A6/9
+    ]
+
+    # Soft horizon pad across all 10 bars (seamless warm bed for narration)
+    for b_idx in range(10):
+        t_bar = b_idx * BAR
+        if t_bar >= DUR - 0.2:
+            break
+        chord, bass_m = chords[b_idx % len(chords)]
+        seg_dur = min(BAR + 0.4, DUR - t_bar)
+        pl, pr = synth_pad_chord(chord, seg_dur, gain=0.14, bright=1350)
+        add_stereo(mel, t_bar, pl, pr)
+
+        # Gentle electric piano arpeggiated notes (leaves mid-band open for voiceover)
+        arp = [chord[1], chord[2], chord[4], chord[3]]
+        for step, note in enumerate(arp):
+            ts = t_bar + step * BEAT
+            if ts >= DUR - 0.5:
+                break
+            pk = synth_pluck(note + 12, dur=0.95, gain=0.11 if step in (0, 2) else 0.08, bright=2400)
+            pan = 0.32 + 0.36 * (step / 3.0)
+            add_stereo(mel, ts, pk * (1.0 - pan), pk * pan)
+
+        # Warm sustained sub-bass root on beat 0
+        add_stereo(mel, t_bar, synth_bass(bass_m, min(BAR * 0.92, DUR - t_bar), gain=0.26, funky=False))
+
+        # Minimal soft heartbeat pulse (from bar 1 to bar 8)
+        if 1 <= b_idx <= 8:
+            for beat in (0, 2):
+                tk = t_bar + beat * BEAT
+                if tk < DUR - 1.2:
+                    add_stereo(drums, tk, synth_kick(punch=95, base=44, dur=0.22, gain=0.42))
+            for beat in (1, 3):
+                th = t_bar + beat * BEAT
+                if th < DUR - 1.2:
+                    add_stereo(drums, th, synth_hat(dur=0.05, gain=0.06))
+
+    # Warm resonant chord swell on outro
+    rl, rr = synth_rhodes_chord([50, 57, 61, 64, 66, 74], 3.2, gain=0.20)
+    add_stereo(mel, max(0.0, DUR - 3.4), rl, rr)
+
+    mel = ping_pong_delay(mel, BEAT * 0.75, feedback=0.24, wet=0.18)
+    mix = stereo_reverb(mel, decay=2.1, wet=0.32) + stereo_reverb(drums, decay=0.8, wet=0.10)
+    master_and_save(mix, Path(out_path))
+
+
+# ========================================================================
 # Micro UI Sound Effects (Typewriter Keystrokes, Click Pop, Soft Whoosh)
 # ========================================================================
 def synth_keystroke(seed=1, gain=0.24):

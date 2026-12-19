@@ -16,7 +16,7 @@
 
 **Publicity Studio** (`publicity-studio`) is both a **standalone CLI** and a **ready-to-use AI Agent Skill** (compatible with Antigravity, Claude Code, Cursor, Codex, and any `SKILL.md`-aware agent).
 
-Give it your project's docs, code, and screenshots (or even zero screenshots for pure CLI tools), and it renders **1080p 30fps beat-synced MP4 videos** across **3 distinct visual styles**, **2 aspect ratios (16:9 & 9:16)**, **2 royalty-free 105-BPM original soundtracks**, plus **4:3 & 3:4 platform-standard cover images** using headless Chrome + `ffmpeg`.
+Give it your project's docs, code, and screenshots (or even zero screenshots for pure CLI tools), and it renders **1080p 30fps MP4 videos** across **5 distinct visual styles**, **2 aspect ratios (16:9 & 9:16)**, **4 royalty-free original soundtracks**, **AI voiceover narration with bilingual frosted subtitles & automatic BGM ducking**, an **interactive pre-render style picker**, plus **4:3 & 3:4 platform-standard cover images** using headless Chrome + `ffmpeg`.
 
 ---
 
@@ -30,10 +30,11 @@ Give it your project's docs, code, and screenshots (or even zero screenshots for
 - [3. How to Use After Installation](#3-how-to-use-after-installation)
   - [A. Slash Command / Explicit Skill Invocation](#a-slash-command--explicit-skill-invocation)
   - [B. Natural Language Prompt Triggers (Copy & Paste)](#b-natural-language-prompt-triggers-copy--paste)
-  - [C. Direct CLI Usage](#c-direct-cli-usage)
+  - [C. Direct CLI Usage & Interactive Style Picker](#c-direct-cli-usage--interactive-style-picker)
 - [4. What Materials to Provide to the Skill](#4-what-materials-to-provide-to-the-skill)
 - [5. What Videos & Covers You Get](#5-what-videos--covers-you-get)
-  - [3 Visual Styles](#3-visual-styles)
+  - [5 Visual Styles](#5-visual-styles)
+  - [AI Voiceover, Bilingual Subtitles & Auto BGM Ducking](#ai-voiceover-bilingual-subtitles--auto-bgm-ducking)
   - [Beat-Synced Storyboard Timeline](#beat-synced-storyboard-timeline)
   - [Output Technical Specs & Example Files](#output-technical-specs--example-files)
 - [6. Project Structure & Config Reference](#6-project-structure--config-reference)
@@ -47,7 +48,7 @@ Give it your project's docs, code, and screenshots (or even zero screenshots for
 | Python | 3.8+ | Pre-installed or `brew install python` |
 | `ffmpeg` & `ffprobe` | Required for video/audio encoding | `brew install ffmpeg` |
 | Browser | Google Chrome (or Playwright Chromium) | Chrome installed or `playwright install chromium` |
-| Python packages | `playwright`, `numpy` | `pip install playwright numpy` |
+| Python packages | `playwright`, `numpy` (optional `edge-tts`) | `pip install playwright numpy edge-tts` |
 
 Verify everything at any time with:
 
@@ -138,48 +139,64 @@ Depending on your agent client, invoke the skill explicitly using:
 Because `SKILL.md` registers bilingual trigger keywords (`publicity video`, `promo video`, `product launch video`, `generate cover`, `做个宣传片`, `生成产品宣传视频`, `做一张抖音封面`, etc.), natural prompts automatically activate the skill:
 
 1. **Full launch kit (default recommended)**
-   > "Read this repo's README, code, and `images/` screenshots, then generate a 24s landscape + portrait product launch video and 4:3 / 3:4 covers in `./promo`."
-2. **Compare all 3 visual styles at once**
-   > "Generate 3 different visual styles (`pastel-island`, `dark-cinema`, `kinetic-editorial`) of a 24s launch video for this project so I can pick my favorite."
-3. **Compact 24s + Relaxed 48s versions**
+   > "Read this repo's README, code, and `images/` screenshots, then generate a landscape + portrait product launch video and 4:3 / 3:4 covers in `./promo`."
+2. **Dawn Keynote style + AI Voiceover + Bilingual Subtitles**
+   > "Use the `dawn-keynote` style to create a flagship launch film with Chinese voiceover narration, bilingual frosted subtitles, dark chapter cards, and a KPI stats outro."
+3. **Interactive style selection before rendering**
+   > "Show me the 5 available video styles and voiceover options first so I can pick one before rendering."
+4. **Compare all 5 visual styles at once**
+   > "Generate all 5 visual styles (`--style all`) of a launch video for this project so I can pick my favorite."
+5. **Compact 24s + Relaxed 48s versions**
    > "Create two promo videos for this app: a punchy 24-second cut and a relaxed 48-second walkthrough, in both 16:9 and 9:16."
-4. **Use your own background music**
+6. **Use your own background music or pre-recorded voiceover**
    > "Make a dark-cinema promo video for this project using `./assets/my-track.mp3` as the background music."
-5. **Zero-screenshot CLI / SDK project**
+7. **Zero-screenshot CLI / SDK project**
    > "This is a CLI tool with no GUI screenshots. Use terminal slides to showcase the install & core commands in a 24s `kinetic-editorial` promo video."
-6. **Covers only**
+8. **Covers only**
    > "Generate high-CTR 4:3 landscape (1440×1080) and 3:4 portrait (1080×1440) Douyin/Xiaohongshu covers for this project based on `README.md` and `images/`."
 
-> **Built-in Quality Gate**: When invoked via Agent, the skill automatically renders **covers + 5 keyframe preview stills first**, inspects them visually for text overflow or broken images, and only starts full 30fps MP4 rendering once the layout looks clean.
+> **Interactive Selection & Built-in Quality Gate**: When invoked via Agent, the skill can present an interactive style & voiceover picker before rendering, then renders **covers + keyframe preview stills first** to inspect visually before starting full 30fps MP4 rendering.
 
-### C. Direct CLI Usage
+### C. Direct CLI Usage & Interactive Style Picker
 
 ```bash
-# 1. Check dependencies
+# 1. Check dependencies (including optional edge-tts neural voiceover)
 publicity-studio check
 
-# 2. Scaffold a starter JSON config
+# 2. List all 5 built-in visual styles & recommended voiceover voices
+publicity-studio styles
+publicity-studio voices
+
+# 3. Scaffold a starter JSON config
 publicity-studio init my-product.json
 
-# 3. Render 4:3 & 3:4 HD covers (styles: xhs-viral | xhs-clean | dark-impact | editorial-bold | all)
+# 4. Interactive pre-render wizard (choose style, aspect, voiceover/voice, and BGM before rendering)
+#    Tip: omitting --style in an interactive TTY also launches this wizard; pass -y/--yes to skip.
+publicity-studio video --config examples/dawn-keynote-demo.json -i --out ./dist
+
+# 5. Render Dawn Keynote style with AI voiceover, bilingual subtitles & ambient dawn BGM
+publicity-studio video --config examples/dawn-keynote-demo.json \
+  --style dawn-keynote --voiceover --voice zh-CN-YunxiNeural --out ./dist
+
+# 6. Render 4:3 & 3:4 HD covers (styles: xhs-viral | xhs-clean | dark-impact | editorial-bold | all)
 publicity-studio cover --config my-product.json --out ./dist --mode both --style xhs-viral
 
-# 4. Preview 5 keyframe stills before full video render
-publicity-studio video --config my-product.json --style dark-cinema \
-  --stills 1.5,5.0,10.0,18.8,22.0 --out ./dist/preview
+# 7. Preview keyframe stills (including bilingual subtitles) before full video render
+publicity-studio video --config examples/dawn-keynote-demo.json --style dawn-keynote \
+  --stills 2.0,6.5,14.0,17.5,25.0,29.5 --out ./dist/preview
 
-# 5. Render a 24s 1080p video with built-in synthwave BGM
+# 8. Render a 24s 1080p video with built-in synthwave BGM
 publicity-studio video --config my-product.json --style dark-cinema \
   --aspect landscape --duration 24 --bgm synthwave --out ./dist
 
-# 6. Render all 3 styles in one command
+# 9. Render all 5 styles in one command
 publicity-studio video --config my-product.json --style all --aspect landscape --out ./dist
 
-# 7. Render both covers and videos (landscape + portrait)
+# 10. Render both covers and videos (landscape + portrait; also supports -i and --voiceover)
 publicity-studio all --config my-product.json --style kinetic-editorial --aspect both --out ./dist
 
-# 8. Export standalone royalty-free 105-BPM BGM track
-publicity-studio bgm --style upbeat --duration 24 --out ./dist/upbeat.wav
+# 11. Export standalone royalty-free BGM track (dawn | groove | synthwave | upbeat)
+publicity-studio bgm --style dawn --duration 24 --out ./dist/dawn.wav
 ```
 
 ---
@@ -193,25 +210,35 @@ You can give as little as a repository folder — the agent will read your docs 
 | **Project Docs / Code** | Required (or describe in chat) | `README.md`, release notes, landing page, or a 3-sentence pitch | Agent extracts product name, version, pain points, selling points, platforms, and repo URL. |
 | **Product Screenshots** | Recommended (Optional for CLIs) | 1 main light/hero UI shot + 1 dark/secondary shot + 2–6 feature PNG/JPG/WebP shots | High-res (`1920×1080` or Retina) preferred. **No screenshots?** Pure CLI/SDK projects automatically use animated `terminal` slides! |
 | **Brand Logo** | Optional | Transparent PNG or SVG | Automatically hidden cleanly if omitted (no broken image icon). |
-| **Custom BGM** | Optional | Local `.mp3`, `.wav`, or `.mp4` (extracts audio track) | Auto-loops/trims to exact duration with smooth fade-out. If omitted, uses built-in royalty-free 105-BPM `synthwave` or `upbeat`. |
-| **Style / Format Preferences** | Optional | Style (`pastel-island` / `dark-cinema` / `kinetic-editorial` / `all`), aspect (`landscape` / `portrait` / `both`), duration (`24` / `48`), output folder | Defaults to `dark-cinema`, 24s, landscape + 4:3/3:4 covers. |
+| **Custom BGM / Voiceover** | Optional | Local `.mp3`, `.wav`, `.m4a`, or `.mp4` | BGM auto-loops/trims with smooth fade-out; defaults to built-in `dawn`, `groove`, `synthwave`, or `upbeat`. Voiceover supports `edge-tts`, offline macOS `say`, or pre-recorded audio. |
+| **Style / Format Preferences** | Optional | Style (5 choices or `all`), aspect (`landscape` / `portrait` / `both`), voiceover & voice, duration (`24` / `48` / `autoTiming`) | Use `-i` in CLI to pick interactively before rendering. |
 
 ---
 
 ## 5. What Videos & Covers You Get
 
-### 4 Visual Styles
+### 5 Visual Styles
 
 | Style (`--style`) | Visual Language | Default BGM | Best For |
 |---|---|---|---|
-| **`pastel-island`** | Soft pastel gradient canvas + Dynamic Island animated pill captions + rounded glass UI cards | `upbeat` | Productivity tools, desktop apps, indie products |
-| **`dark-cinema`** | Deep dark ambient glow + 3D perspective stage + Apple/keynote launch film aesthetic | `synthwave` | AI products, dev tools, cloud/infra, open-source flagship releases |
-| **`kinetic-editorial`** | Warm archival paper grid + Swiss bold-color Bento cards + punchy magazine typography | `upbeat` | Design tools, SaaS, creative apps, modern tech brands |
+| **`dawn-keynote`** | Light alabaster & deep obsidian contrast + warm amber dawn horizon glow + `NEW #1` dark chapter cards + dark split-deck theater + poetic statement + orange KPI stats outro + bilingual frosted subtitles | `dawn` | Flagship product launches, design systems, narrated keynote films |
 | **`clean-workflow`** | Studio-white canvas + typewriter reveal + overview-to-detail zoom cards + top Stepper + auto-fade callouts + focus zoom / cursor / UI SFX | `groove` | AI agents, B2B SaaS, workflow & developer platform demos |
+| **`dark-cinema`** | Deep dark ambient glow + 3D perspective stage + Apple/keynote launch film aesthetic | `synthwave` | AI products, dev tools, cloud/infra, open-source flagship releases |
+| **`pastel-island`** | Soft pastel gradient canvas + Dynamic Island animated pill captions + rounded glass UI cards | `upbeat` | Productivity tools, desktop apps, indie products |
+| **`kinetic-editorial`** | Warm archival paper grid + Swiss bold-color Bento cards + punchy magazine typography | `upbeat` | Design tools, SaaS, creative apps, modern tech brands |
+
+### AI Voiceover, Bilingual Subtitles & Auto BGM Ducking
+
+All 5 styles support synchronized narration & subtitles via `video.voiceover` + per-scene `narration` / `narrationEn` (or CLI `--voiceover`):
+
+- **Neural TTS & Offline Fallback**: Uses free Microsoft Neural TTS (`edge-tts`) by default (recommended voices: `zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`, `zh-CN-YunjianNeural`, `en-US-AndrewNeural`, `en-US-AvaNeural`; run `publicity-studio voices` to list all), automatically falls back to macOS `say` when offline, and also accepts pre-recorded WAV/MP3/M4A clips.
+- **Auto-Timing (`autoTiming`)**: Measures every synthesized clip's exact duration and fits each scene cleanly so speech is never truncated.
+- **Bilingual Frosted Subtitle Pill**: Anchored in the bottom safe area with frame-accurate Chinese + English dual-line captions.
+- **Smooth BGM Ducking**: Automatically ducks background music (`-14 dB` default) while speaking and swells gently back up during pauses and outro, with speech normalized to `-16 LUFS`.
 
 ### Beat-Synced Storyboard Timeline
 
-All styles lock to an exact **105-BPM beat grid** (automatically scaled when `duration` is 48s or custom):
+Without voiceover, styles lock to an exact **105-BPM beat grid** (automatically scaled for 48s or custom durations; with `voiceover.autoTiming`, scene durations adapt seamlessly to the narration):
 
 1. **`0.00s – 3.43s` · Hook**: Introduces 3–6 relatable pain-point cards that collapse into your solution on the first drop.
 2. **`3.43s – 18.60s` · Feature Showcase**: Cycles through your screenshot & terminal slides, switching precisely on musical bars with smooth parallax/zoom motion.
@@ -221,7 +248,7 @@ All styles lock to an exact **105-BPM beat grid** (automatically scaled when `du
 ### Output Technical Specs & Example Files
 
 - **Video**: MP4 (`libx264`, CRF 16, `yuv420p`, BT.709 color profile, `+faststart`), **30 fps**, `1920×1080` (16:9 landscape) or `1080×1920` (9:16 portrait)
-- **Audio**: AAC **48 kHz stereo**, 192 kbps, mastered to **-14 LUFS** commercial loudness (original royalty-free `synthwave` in F#m or `upbeat` in C major, or your custom track)
+- **Audio**: AAC **48 kHz stereo**, 192 kbps, mastered to **-14 LUFS** commercial loudness (4 original royalty-free tracks: `dawn`, `groove`, `synthwave`, `upbeat`, plus optional AI voiceover mixing with automatic BGM ducking)
 - **Covers**: Crisp HD PNGs compliant with Douyin & Xiaohongshu guidelines (3:4–4:3 aspect ratios, zero black bars, non-overlapping safe-zone layout, 4 styles: `xhs-viral`, `xhs-clean`, `dark-impact`, `editorial-bold`):
   - Landscape 4:3: `1440×1080`
   - Portrait 3:4: `1080×1440`
@@ -249,21 +276,25 @@ publicity-studio/
 ├── pyproject.toml              # Python package & CLI definition
 ├── LICENSE                     # MIT License
 ├── publicity_studio/           # Core Python package
-│   ├── cli.py                  # CLI commands (check / init / cover / video / bgm / all)
-│   ├── bgm.py                  # Pure-NumPy 105-BPM royalty-free BGM synthesizer
+│   ├── cli.py                  # CLI commands (check / styles / voices / init / cover / video / bgm / all) & interactive wizard
+│   ├── bgm.py                  # Pure-NumPy 105-BPM royalty-free BGM (dawn/groove/synthwave/upbeat) & UI SFX synthesizer
+│   ├── voiceover.py            # AI voiceover synthesis (edge-tts / macOS say / custom audio), timing sync & BGM ducking
 │   └── templates/
-│       ├── cover.html          # 4:3 & 3:4 cover template
-│       └── video.html          # 3-style × 16:9/9:16 video rendering engine
+│       ├── cover.html          # 4:3, 3:4 & 1:1 HD cover template
+│       └── video.html          # 5-style × 16:9/9:16 + bilingual subtitle video rendering engine
 ├── scripts/
 │   └── publicity-studio.sh     # Zero-install launcher (symlink-safe)
 ├── references/
-│   └── config-schema.md        # Full JSON config schema & timeline spec
+│   ├── config-schema.md        # Full JSON config schema, voiceover spec & timeline guide
+│   └── xiaohongshu-compliance.md # Multi-platform & Xiaohongshu publishing compliance rules
 └── examples/
-    └── demo-product.json       # Ready-to-run example config
+    ├── demo-product.json       # Ready-to-run general example config
+    └── dawn-keynote-demo.json  # Dawn Keynote + AI voiceover + bilingual subtitles example
 ```
 
 - Full JSON configuration schema: [references/config-schema.md](./references/config-schema.md)
-- Example configuration: [examples/demo-product.json](./examples/demo-product.json)
+- General example configuration: [examples/demo-product.json](./examples/demo-product.json)
+- Dawn Keynote + voiceover example: [examples/dawn-keynote-demo.json](./examples/dawn-keynote-demo.json)
 
 ## License
 
