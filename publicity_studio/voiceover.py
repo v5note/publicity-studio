@@ -112,12 +112,17 @@ def _estimate_speech_duration(text: str) -> float:
 
 
 def _convert_to_wav48(src: Path, dst: Path) -> Path:
-    """Convert any audio file to 48kHz stereo PCM WAV with gentle silence trim."""
+    """Convert any audio file to 48kHz stereo PCM WAV with leading and trailing silence trimmed."""
     subprocess.run(
         [
             "ffmpeg", "-v", "error", "-y",
             "-i", str(src),
-            "-af", "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB",
+            "-af", (
+                "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,"
+                "areverse,"
+                "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,"
+                "areverse"
+            ),
             "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(dst),
         ],
         check=True,
@@ -366,6 +371,11 @@ async def build_voiceover_plan(
     bgm_duck_db = float(vo.get("bgmDuckDb", -14.0))
     show_subs = vo.get("subtitles", True) is not False
     auto_timing = vo.get("autoTiming", True) is not False
+    pace = str(vo.get("pace", "normal")).lower()
+    is_fast = pace == "fast"
+    lead_override = vo.get("leadIn")
+    tail_pad_default = 0.14 if is_fast else 0.45
+    tail_pad = float(vo.get("gap", tail_pad_default))
 
     vo_dir = tmp_dir / "voiceover"
     vo_dir.mkdir(parents=True, exist_ok=True)
@@ -525,10 +535,19 @@ async def build_voiceover_plan(
     placements: list[tuple[float, Path]] = []
 
     for slot in slots:
-        lead = slot["lead_in"]
+        if lead_override is not None:
+            lead = float(lead_override)
+        elif is_fast:
+            lead = 0.12 if slot["slot"] == "hook" else 0.10
+        else:
+            lead = slot["lead_in"]
         clip_dur = slot["clip_dur"]
+        seg_tail = (max(tail_pad, 0.28) if slot["slot"] == "end" else tail_pad)
         if auto_timing and clip_dur > 0:
-            seg_dur = max(slot["base_dur"], lead + clip_dur + 0.45)
+            if is_fast:
+                seg_dur = max(1.0, lead + clip_dur + seg_tail)
+            else:
+                seg_dur = max(slot["base_dur"], lead + clip_dur + seg_tail)
         else:
             seg_dur = slot["base_dur"]
 
